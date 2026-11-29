@@ -34,10 +34,10 @@
   vision:['چشم‌انداز','چشم‌انداز، جایگاه مطلوب و قابل تصور سازمان را در یک افق بلندمدت توصیف می‌کند.','تا سه سال آینده، مرجع قابل اعتماد بازار هدف در کیفیت خدمت باشیم.'],
   values:['ارزش سازمانی','ارزش سازمانی زمانی مفید است که به رفتار قابل مشاهده در تصمیم‌های دشوار تبدیل شود، نه اینکه فقط یک واژهٔ آرمانی باشد.','مغایرت کیفیت را سریع، شفاف و مسئولانه گزارش می‌کنیم.'],
   pillar:['رکن راهبردی (Strategic Pillar)','رکن راهبردی یک انتخاب «چگونه برنده شویم» است؛ مشخص می‌کند چه چیزی ما را متمایز می‌کند و چرا مشتری باید ما را انتخاب کند. رکن، نام واحد یا پروژه نیست.','تجربهٔ متمایز مشتری از مسیر کیفیت و پاسخ‌گویی قابل اتکا.'],
-  objective:['هدف (Objective)','هدف، نتیجهٔ کیفی و زمان‌داری است که یک تغییر مهم را توصیف می‌کند. عنوان آن بهتر است الهام‌بخش و قابل فهم باشد و فهرست اقدام‌ها یا عددها را در خود نیاورد.','تجربهٔ تحویل مشتری را در فصل آینده قابل اعتماد کنیم.'],
+  objective:['هدف (Objective)','عنوان را با عبارت مصدری روشن، مانند «تقویت» یا «بهبود»، آغاز کنید. بگویید در دورهٔ مشخص چه وضعیتی باید بهتر شود. معیار عددی را در نتیجهٔ کلیدی بیاورید.','افزایش قابلیت اتکای تحویل سفارش‌ها در فصل آینده'],
   kpi:['شاخص عملکرد (KPI)','KPI سلامت فعالیت جاری و تکرارشونده را پایش می‌کند. تفاوت اصلی این است که KPI وضعیت عادی کسب‌وکار را سالم نگه می‌دارد، اما OKR برای ایجاد تغییر زمان‌دار به کار می‌رود.','نرخ تحویل به‌موقع؛ حد سالم: ۹۰٪ یا بیشتر.'],
-  kr:['نتیجهٔ کلیدی (Key Result)','نتیجهٔ کلیدی، پیامد سنجش‌پذیر هدف را اندازه می‌گیرد؛ کاری که انجام می‌دهیم نیست. یک KR خوب مقدار مبنا، مقدار هدف و بازهٔ زمانی روشن دارد.','نرخ تحویل به‌موقع را تا پایان فصل از ۸۲٪ به ۹۲٪ برسانیم.'],
-  initiative:['اقدام راهبردی (Initiative)','اقدام، پروژه یا کار اصلی‌ای است که نتیجهٔ کلیدی، هدف یا KPI را حرکت می‌دهد. اگر عبارت فقط «انجام شد/نشد» باشد، احتمالاً اقدام است نه KR.','برنامهٔ زمان‌بندی ارسال سفارش‌ها را بازطراحی کنیم.'],
+  kr:['نتیجهٔ کلیدی (Key Result)','با «افزایش» یا «کاهش» شروع کنید. سپس شاخص، مقدار مبنا، مقدار هدف، واحد و مهلت را بیاورید. نتیجهٔ کلیدی میزان تغییر را نشان می‌دهد.','افزایش نرخ تحویل به‌موقع از ۸۲٪ به ۹۲٪ تا پایان فصل'],
+  initiative:['اقدام اجرایی (Initiative)','با نام یک کار مشخص مانند «راه‌اندازی»، «اجرای آزمایشی» یا «بازطراحی» شروع کنید. دامنه یا موعد اجرا را هرجا به روشن‌شدن تعهد کمک می‌کند، اضافه کنید.','اجرای آزمایشی برنامهٔ زمان‌بندی ارسال در یک مسیر توزیع تا پایان ماه اول'],
   alignment:['تسری و هم‌راستایی','هر سطح باید سهم مشخصی در نتیجهٔ بالادست داشته باشد. واحدها بر اساس میزان اثرگذاری انتخاب می‌شوند، نه صرفاً براساس ساختار سازمانی.','هدف بنگاه «تحویل قابل اعتماد» می‌تواند در لجستیک به KR زمان تحویل و در کیفیت به KPI نرخ مغایرت متصل شود.'],
   stress:['مرور و آزمون سناریویی','OKR تعهد کور نیست. با ظهور نشانه‌های از پیش تعریف‌شده، فرض‌ها، مقدار هدف و اقدام‌ها در چرخهٔ بازبینی دوباره سنجیده می‌شوند.','اگر هزینهٔ نهاده از آستانهٔ تعیین‌شده عبور کرد، مقدار هدف و تخصیص منابع در جلسهٔ هفتگی بازبینی شود.']
  };
@@ -57,8 +57,10 @@
   return 'alignment';
  }
  function guideMarkup(item){
-  const [title,definition,example]=conceptGuides[conceptKey(item)];
-  return '<details class="learning-guide"><summary><span>راهنمای کوتاه</span> تعریف و مثال «'+escape(title)+'»</summary><div class="learning-guide-body"><p>'+escape(definition)+'</p><div class="general-example"><strong>مثال عمومی</strong><span>'+escape(example)+'</span></div><div class="behparvar-example"><strong>نمونهٔ پیشنهادی برای به‌پرور</strong><span>'+escape(item.example)+'</span></div></div></details>';
+  const key=conceptKey(item);
+  const [title,definition,example]=conceptGuides[key];
+  const source=['objective','kr','initiative'].includes(key)?'<p><a href="https://www.perdoo.com/resources/online-guides/okr-examples-guide" target="_blank" rel="noopener noreferrer">نمونه‌های نگارش در راهنمای Perdoo</a></p>':'';
+  return '<details class="learning-guide"><summary><span>راهنمای کوتاه</span> تعریف و مثال «'+escape(title)+'»</summary><div class="learning-guide-body"><p>'+escape(definition)+'</p><div class="general-example"><strong>مثال عمومی</strong><span>'+escape(example)+'</span></div><div class="behparvar-example"><strong>نمونهٔ پیشنهادی برای به‌پرور</strong><span>'+escape(item.example)+'</span></div>'+source+'</div></details>';
  }
  function build(){
   const base=[
@@ -100,39 +102,45 @@
   const name=alias||units[unit].name, work=parent?.cash?cashWork(unit):units[unit][direction];
   const node={name};
   const key=prefix+'-'+unit+'-audit-'+(parent?.lineage||'root'), metricId=key+'-metric', goalId=key+'-goal';
-  const context={scope:name,section:key,department,objective:work.objective};
-  steps.push(step(goalId,'هدف راهبردی','تغییر مطلوب این سطح را مشخص کنید. هدف این واحد باید سهمی روشن در هدف بالادست داشته باشد.',work.objective,'کدام صورت‌بندی را برای این فصل ثبت می‌کنید؟',[
-   option('whole',work.objective),option('focused','تمرکز بر بهبود «'+work.metrics[1].label+'» در این فصل')
+  const objective=work.objective+' در فصل آینده';
+  const focusedMetric=work.metrics[1];
+  const context={scope:name,section:key,department,objective};
+  steps.push(step(goalId,'هدف راهبردی','تغییر مطلوب این سطح را مشخص کنید. هدف این واحد باید سهمی روشن در هدف بالادست داشته باشد.',objective,'کدام صورت‌بندی را برای فصل آینده ثبت می‌کنید؟',[
+   option('whole',objective),option('focused',changeVerb(focusedMetric,focusedMetric.balanced)+' '+focusedMetric.label+' در فصل آینده')
   ],{...context,context:parent?'هم‌راستا با '+parent.name+(parent.result?' · '+parent.result:''):undefined}));
   steps.push(step(metricId,'شاخص عملکرد (KPI)','KPI عملکرد جاری را دوره‌به‌دوره نشان می‌دهد. در این تمرین یک تغییر فصلی در همان شاخص را به‌عنوان نتیجه کلیدی انتخاب می‌کنید. مقدار مبنا در این تمرین نمونه است.',work.metrics[0].label+' · واحد: '+work.metrics[0].unit,'در این سطح کدام شاخص برای پایش هدف مناسب‌تر است؟',work.metrics.map((m,i)=>option(String(i),m.label,'مقدار مبنا: '+n(m.base)+m.unit)).filter(o=>answer(goalId)!=='focused'||o.value==='1'),context));
   const metricIndex=answer(metricId), metric=work.metrics.find((_,i)=>String(i)===metricIndex);
   if(!metric||!valid(steps.at(-1))) return node;
   const targetId=key+'-target-'+metricIndex+'-'+answer(goalId);
   const choices=targetOptions(metric,scenario);
-  steps.push(step(targetId,'مقدار هدف و نتیجهٔ کلیدی (KR)','مقدار هدف نشان می‌دهد شاخص باید به چه عددی برسد. نتیجهٔ کلیدی می‌گوید شاخص از چه مقداری، به چه مقداری و تا چه زمانی تغییر کند.',kr(metric,choices[0],answer(goalId)),'کدام سطح تغییر با سناریو و ظرفیت این واحد سازگارتر است؟',choices.map((value,i)=>option(String(value),kr(metric,value,answer(goalId)),i===0?'تعهد محتاطانه‌تر در این سناریو':'تعهد بلندپروازانه‌تر با ظرفیت و منابع بیشتر')),context));
+  steps.push(step(targetId,'مقدار هدف و نتیجهٔ کلیدی (KR)','مقدار هدف، عددی است که باید به آن برسید. نتیجهٔ کلیدی، جهت تغییر شاخص، مقدار مبنا، مقدار هدف و مهلت را در یک عبارت می‌آورد.',kr(metric,choices[0]),'کدام سطح تغییر با سناریو و ظرفیت این واحد سازگارتر است؟',choices.map((value,i)=>option(String(value),kr(metric,value),i===0?'تعهد محتاطانه‌تر در این سناریو':'تعهد بلندپروازانه‌تر با ظرفیت و منابع بیشتر')),context));
   const target=answer(targetId);
   if(!choices.map(String).includes(target)) return node;
   node.lineage=(parent?.lineage||unit)+'-'+metricIndex;
   node.cash=parent?.cash||(unit==='group'&&direction==='survival'&&metricIndex==='1');
-  node.result=kr(metric,target,answer(goalId));
-  steps.push(step(key+'-action-'+metricIndex,'اقدام اجرایی','اقدام کاری است که واحد مسئول برای تحقق نتیجهٔ کلیدی انجام می‌دهد. اثر اقدام را در مرور هفتگی بررسی کنید.',work.actions[metricIndex],'برای شروع، کدام اقدام را به این واحد می‌سپارید؟',list([work.actions[metricIndex], 'ابتدا در یک واحد منتخب اجرا کنیم: '+work.actions[metricIndex]]),context));
+  node.result=kr(metric,target);
+  const action=work.actions[metricIndex];
+  steps.push(step(key+'-action-'+metricIndex,'اقدام اجرایی','یک کار مشخص برای تحقق نتیجهٔ کلیدی انتخاب کنید. اثر آن را در مرور هفتگی بسنجید.',action,'این اقدام را در چه دامنه‌ای اجرا می‌کنید؟',[
+   option('0',action,'در دامنهٔ تعیین‌شده برای این واحد'),
+   option('1',action+'، با اجرای محدود در یک بخش منتخب','اجرای محدود برای بررسی اثر اقدام')
+  ],context));
   return node;
  }
  function cashWork(unit){
   const rows={
-   production:['ماند موجودی در جریان ساخت','بچ‌های نیمه‌تمام را بر اساس سفارش قطعی تکمیل کنیم.'],
-   distribution:['فاصله ارسال تا صدور فاکتور','مدرک تحویل را در زمان ارسال به مالی برسانیم.'],
-   factory:['ماند موجودی در جریان ساخت','گلوگاه تکمیل سفارش‌های نیمه‌ساخته را رفع کنیم.'],
-   supply:['پوشش موجودی مازاد بر ذخیره ایمن','خرید را به تقاضای قطعی و ذخیره ایمن پیوند دهیم.'],
-   quality:['زمان انتظار موجودی برای ترخیص کیفی','آزمون محموله‌های آماده ارسال را زمان‌بندی کنیم.'],
-   sales:['زمان وصول فاکتور مشتری','پیش از سررسید، اختلاف فاکتور را با مشتری حل کنیم.'],
-   logistics:['زمان انتظار کالای فروش‌رفته برای ارسال','برای سفارش آماده، نوبت حمل رزرو کنیم.'],
-   finance:['زمان وصول مطالبات','پرونده‌های وصول را بر اساس سررسید پیگیری کنیم.'],
-   people:['زمان انتظار ارسال ناشی از کمبود نیروی مجاز','جانشین تأییدشده برای شیفت ارسال تعیین کنیم.'],
-   it:['فاصلهٔ تحویل تا ثبت سند تحویل در سامانه','ثبت دیجیتال سند تحویل را به صدور فاکتور وصل کنیم.']
+   production:['مدت ماندگاری موجودی در جریان ساخت','تکمیل بچ‌های نیمه‌تمام بر اساس سفارش‌های قطعی'],
+   distribution:['فاصلهٔ ارسال تا صدور فاکتور','ارسال مدرک تحویل به واحد مالی هم‌زمان با ارسال سفارش'],
+   factory:['مدت ماندگاری موجودی در جریان ساخت','رفع گلوگاه تکمیل سفارش‌های نیمه‌ساخته'],
+   supply:['مدت پوشش موجودی مازاد بر ذخیرهٔ ایمن','تنظیم خرید بر اساس تقاضای قطعی و ذخیرهٔ ایمن'],
+   quality:['زمان انتظار موجودی برای ترخیص کیفی','زمان‌بندی آزمون محموله‌های آمادهٔ ارسال'],
+   sales:['زمان وصول فاکتور مشتری','رفع مغایرت فاکتور با مشتری پیش از سررسید'],
+   logistics:['زمان انتظار کالای فروش‌رفته برای ارسال','رزرو نوبت حمل برای سفارش‌های آمادهٔ ارسال'],
+   finance:['زمان وصول مطالبات','پیگیری پرونده‌های وصول بر اساس سررسید'],
+   people:['زمان انتظار ارسال ناشی از کمبود نیروی مجاز','تعیین جانشین تأییدشده برای شیفت ارسال'],
+   it:['فاصلهٔ تحویل تا ثبت سند تحویل در سامانه','اتصال ثبت دیجیتال سند تحویل به فرایند صدور فاکتور']
   };
   const [label,action]=rows[unit];
-  return {objective:'با کاهش «'+label+'» بخشی از نقدینگی را آزاد کنیم.',metrics:['میانگین','صدک نودم'].map((stat,i)=>({label:stat+' '+label,unit:' روز',base:5+i*3,balanced:4+i*2,stretch:3+i*2})),actions:[action,action]};
+  return {objective:'کاهش '+label+' برای آزادسازی نقدینگی',metrics:['میانگین','صدک نودم'].map((stat,i)=>({label:stat+' '+label,unit:' روز',base:5+i*3,balanced:4+i*2,stretch:3+i*2})),actions:[action,action]};
  }
  function targetOptions(metric,scenario){
   if(/نقد|مطالبات|وصول/.test(metric.label)||scenario===scenarios.opening) return [metric.balanced,metric.stretch];
@@ -141,8 +149,12 @@
   const guarded=metric.base+Math.sign(delta)*Math.max(1,Math.round(Math.abs(delta)*ratio));
   return [...new Set([guarded,metric.balanced])];
  }
- function kr(metric,target,draft){
-  return (draft==='pilot'?'در دامنه آزمایشی، ':'')+metric.label+' تا پایان فصل از '+n(metric.base)+metric.unit+' به '+n(Number(target))+metric.unit;
+ function changeVerb(metric,target){
+  return Number(target)>metric.base?'افزایش':'کاهش';
+ }
+ function kr(metric,target){
+  const baseline=n(metric.base)+(metric.unit==='٪'?'٪':'');
+  return changeVerb(metric,target)+' '+metric.label+' از '+baseline+' به '+n(Number(target))+metric.unit+' تا پایان فصل';
  }
  function escape(value){
   return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));

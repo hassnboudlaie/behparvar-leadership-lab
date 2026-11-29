@@ -48,9 +48,12 @@ for (const [direction, metric, target] of [['growth','0','73'],['survival','1','
   submit('opening');
   submit(direction);
   for (let index = 0; index < 5; index++) submit('0');
+  assert.match(markup(), direction === 'growth' ? /تحکیم وفاداری مشتریان.*در فصل آینده/ : /مهار هزینهٔ تولید.*در فصل آینده/);
   submit('whole');
   submit(metric);
+  assert.match(markup(), direction === 'growth' ? /افزایش نرخ خرید مجدد.*از ۶۵٪ به ۷۳٪ تا پایان فصل/ : /کاهش مدت چرخهٔ تبدیل وجه نقد از ۷۵ به ۶۶ روز تا پایان فصل/);
   submit(target);
+  assert.match(markup(), direction === 'growth' ? /اجرای آزمایشی رهگیری محموله/ : /برقراری مرور هفتگی خرید/);
   submit('0');
   submit('direct');
   submit('factory','it');
@@ -78,5 +81,6 @@ for (const [direction, metric, target] of [['growth','0','73'],['survival','1','
   submit('0');
   assert.match(markup(), /جمع‌بندی راهبرد و OKR به‌پرور/);
   assert.match(markup(), /فناوری اطلاعات/);
+  assert.match(markup(), direction === 'growth' ? /افزایش سهم محموله‌های.*از ۶۰٪ به ۸۵٪ تا پایان فصل/ : /کاهش میانگین فاصلهٔ تحویل.*از ۵ به ۴ روز تا پایان فصل/);
 }
 console.log('Parallel workshop paths, resume, and report passed for growth and cash-flow scenarios.');

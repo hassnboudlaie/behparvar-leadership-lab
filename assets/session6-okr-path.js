@@ -24,6 +24,40 @@
   return item.options.filter(x=>item.multiple?selected?.includes(x.value):x.value===selected).map(x=>x.label).join('، ');
  }
  const list=labels=>labels.map((label,i)=>option(String(i),label));
+ const conceptGuides={
+  scenario:['موقعیت راهبردی','تصویری منسجم از شرایط محتمل آینده است که فرض‌های تصمیم را آشکار می‌کند. سناریو پیش‌بینی قطعی نیست؛ مبنایی برای آزمودن انتخاب‌های راهبردی است.','فرض کنید هزینهٔ تأمین بالا می‌رود، اما تقاضای مشتری ثابت می‌ماند؛ راهبرد باید در این وضعیت هم قابل دفاع باشد.'],
+  direction:['جهت‌گیری راهبردی','جهت‌گیری، انتخاب اصلی سازمان میان رشد، بقا یا ترکیبی روشن از آن‌هاست. شیوهٔ رقابت—مانند تمایز یا رهبری هزینه—باید با این انتخاب سازگار باشد.','رشد از مسیر تمایز: تمرکز بر تجربه‌ای که مشتری حاضر است برای آن انتخاب متفاوتی انجام دهد.'],
+  ultimate:['هدف غایی (Ultimate Goal)','در الگوی Perdoo، هدف غایی مأموریت و چشم‌انداز را به یک مقصد روشن پیوند می‌دهد: چرا وجود داریم، برای چه کسانی و موفقیت بلندمدت چه شکلی دارد.','به شریک قابل اعتماد کسب‌وکارهای حرفه‌ای برای رشد پایدار تبدیل شویم.'],
+  mission:['مأموریت','مأموریت توضیح می‌دهد سازمان امروز برای چه کسانی، چه ارزشی و با اتکا به چه توانمندی‌ای ایجاد می‌کند.','راهکارهای ایمن و قابل اتکا را برای مشتریان حرفه‌ای فراهم می‌کنیم.'],
+  vision:['چشم‌انداز','چشم‌انداز، جایگاه مطلوب و قابل تصور سازمان را در یک افق بلندمدت توصیف می‌کند.','تا سه سال آینده، مرجع قابل اعتماد بازار هدف در کیفیت خدمت باشیم.'],
+  values:['ارزش سازمانی','ارزش سازمانی زمانی مفید است که به رفتار قابل مشاهده در تصمیم‌های دشوار تبدیل شود، نه اینکه فقط یک واژهٔ آرمانی باشد.','مغایرت کیفیت را سریع، شفاف و مسئولانه گزارش می‌کنیم.'],
+  pillar:['رکن راهبردی (Strategic Pillar)','رکن راهبردی یک انتخاب «چگونه برنده شویم» است؛ مشخص می‌کند چه چیزی ما را متمایز می‌کند و چرا مشتری باید ما را انتخاب کند. رکن، نام واحد یا پروژه نیست.','تجربهٔ متمایز مشتری از مسیر کیفیت و پاسخ‌گویی قابل اتکا.'],
+  objective:['هدف (Objective)','هدف، نتیجهٔ کیفی و زمان‌داری است که یک تغییر مهم را توصیف می‌کند. عنوان آن بهتر است الهام‌بخش و قابل فهم باشد و فهرست اقدام‌ها یا عددها را در خود نیاورد.','تجربهٔ تحویل مشتری را در فصل آینده قابل اعتماد کنیم.'],
+  kpi:['شاخص عملکرد (KPI)','KPI سلامت فعالیت جاری و تکرارشونده را پایش می‌کند. تفاوت اصلی این است که KPI وضعیت عادی کسب‌وکار را سالم نگه می‌دارد، اما OKR برای ایجاد تغییر زمان‌دار به کار می‌رود.','نرخ تحویل به‌موقع؛ حد سالم: ۹۰٪ یا بیشتر.'],
+  kr:['نتیجهٔ کلیدی (Key Result)','نتیجهٔ کلیدی، پیامد سنجش‌پذیر هدف را اندازه می‌گیرد؛ کاری که انجام می‌دهیم نیست. یک KR خوب مقدار مبنا، مقدار هدف و بازهٔ زمانی روشن دارد.','نرخ تحویل به‌موقع را تا پایان فصل از ۸۲٪ به ۹۲٪ برسانیم.'],
+  initiative:['اقدام راهبردی (Initiative)','اقدام، پروژه یا کار اصلی‌ای است که نتیجهٔ کلیدی، هدف یا KPI را حرکت می‌دهد. اگر عبارت فقط «انجام شد/نشد» باشد، احتمالاً اقدام است نه KR.','برنامهٔ زمان‌بندی ارسال سفارش‌ها را بازطراحی کنیم.'],
+  alignment:['تسری و هم‌راستایی','هر سطح باید سهم مشخصی در نتیجهٔ بالادست داشته باشد. واحدها بر اساس میزان اثرگذاری انتخاب می‌شوند، نه صرفاً براساس ساختار سازمانی.','هدف بنگاه «تحویل قابل اعتماد» می‌تواند در لجستیک به KR زمان تحویل و در کیفیت به KPI نرخ مغایرت متصل شود.'],
+  stress:['مرور و آزمون سناریویی','OKR تعهد کور نیست. با ظهور نشانه‌های از پیش تعریف‌شده، فرض‌ها، مقدار هدف و اقدام‌ها در چرخهٔ بازبینی دوباره سنجیده می‌شوند.','اگر هزینهٔ نهاده از آستانهٔ تعیین‌شده عبور کرد، مقدار هدف و تخصیص منابع در جلسهٔ هفتگی بازبینی شود.']
+ };
+ function conceptKey(item){
+  if(item.id==='scenario'||item.id==='direction')return item.id;
+  if(item.id.includes('ultimate'))return 'ultimate';
+  if(item.id.includes('mission'))return 'mission';
+  if(item.id.includes('vision'))return 'vision';
+  if(item.id.includes('values'))return 'values';
+  if(item.id.includes('pillar'))return 'pillar';
+  if(item.id.endsWith('-goal'))return 'objective';
+  if(item.id.includes('-metric'))return 'kpi';
+  if(item.id.includes('-target-'))return 'kr';
+  if(item.id.includes('-action-'))return 'initiative';
+  if(item.id.endsWith('-company')||item.id.endsWith('-departments'))return 'alignment';
+  if(item.id.endsWith('-stress'))return 'stress';
+  return 'alignment';
+ }
+ function guideMarkup(item){
+  const [title,definition,example]=conceptGuides[conceptKey(item)];
+  return '<details class="learning-guide"><summary><span>راهنمای کوتاه</span> تعریف و مثال «'+escape(title)+'»</summary><div class="learning-guide-body"><p>'+escape(definition)+'</p><div class="general-example"><strong>مثال عمومی</strong><span>'+escape(example)+'</span></div><div class="behparvar-example"><strong>نمونهٔ پیشنهادی برای به‌پرور</strong><span>'+escape(item.example)+'</span></div></div></details>';
+ }
  function build(){
   const base=[
    step('scenario','موقعیت راهبردی به‌پرور','در این کارگاه فرض کنید نرخ ارز، بهای نهاده‌ها، دسترسی به انرژی و تقاضای مشتری ممکن است در یک فصل هم‌زمان تغییر کنند.','در به‌پرور ممکن است برای یک سفارش، هم تأمین ماده اولیه عقب بیفتد و هم مشتری خریدش را کم کند.','برای برنامه‌ریزی فصل آینده، کدام سناریو را مبنا می‌گیرید؟',Object.entries(scenarios).map(([id,s])=>option(id,s.name,s.story))),
@@ -139,8 +173,8 @@
   const previous=steps[index-1];
   const context=item.context||((previous&&valid(previous)&&!previous.multiple&&!item.companyName&&!item.multiple&& !['scenario','direction'].includes(item.id))?selectedLabel(previous):'');
   const choices=item.options.map(o=>'<label class="choice"><input type="'+(item.multiple?'checkbox':'radio')+'" name="answer" value="'+escape(o.value)+'" '+(!item.multiple?'required ':'')+((item.multiple?answer(item.id)?.includes(o.value):answer(item.id)===o.value)?'checked':'')+'><span>'+escape(o.label)+(o.detail?'<span class="option-detail">'+escape(o.detail)+'</span>':'')+'</span></label>').join('');
-  stage.innerHTML='<h2 id="stage-title" tabindex="-1">'+escape(item.title)+'</h2>'+ (context?'<p class="context">'+escape(context)+'</p>':'')+
-    '<p>'+escape(item.definition)+'</p><p class="example"><strong>مثال به‌پرور</strong><br>'+escape(item.example)+'</p>'+
+  stage.innerHTML='<div class="stage-heading"><span>طراحی مرحله‌به‌مرحله</span><h2 id="stage-title" tabindex="-1">'+escape(item.title)+'</h2></div>'+ (context?'<p class="context">'+escape(context)+'</p>':'')+
+    '<p class="step-intro">'+escape(item.definition)+'</p>'+guideMarkup(item)+
     '<form><fieldset><legend>'+escape(item.question)+'</legend>'+choices+'</fieldset>'+(item.companyName?'<label for="company-name">نام شرکت تابعه (اختیاری)</label><input id="company-name" name="companyName" dir="auto" maxlength="80" value="'+escape(answer(item.id+'-name')?.[answer(item.id)]||'')+'">':'')+'<p role="alert" id="choice-error" hidden>دست‌کم یک واحد را انتخاب کنید.</p>'+
     '<div class="actions"><button type="submit" class="primary">'+(item.id.endsWith('-stress')?'دیدن جمع‌بندی':'گام بعدی ←')+'</button>'+
     (previous?'<button type="button" data-step="'+previous.id+'">گام قبل</button>':'')+'</div></form>'+
@@ -156,11 +190,11 @@
    if(!outline.has(key))outline.set(key,{title,items:[]});
    outline.get(key).items.push(item);
   }
-  const sections=[...outline.values()].map(({title,items})=>'<h3>'+escape(title)+'</h3><ol class="chain">'+items.map(item=>
-    '<li><strong>'+escape(item.title)+'</strong><br>'+escape(selectedLabel(item))+' <button type="button" data-step="'+item.id+'" aria-label="ویرایش '+escape(item.title+(item.scope?' · '+item.scope:''))+'">ویرایش</button></li>'
-  ).join('')+'</ol>').join('');
-  stage.innerHTML='<h2 id="stage-title" tabindex="-1">جمع‌بندی راهبرد و OKR شما</h2><p class="example">'+escape(scenario.name+' · '+plan.name)+'<br>'+escape(scenario.trigger)+'<br>'+escape(plan.guardrail)+'</p>'+
-    sections+'<div class="actions"><button class="primary" type="button" id="print">چاپ یا ذخیره PDF</button></div>';
+  const sections=[...outline.values()].map(({title,items},sectionIndex)=>'<section class="report-section"><h3><span>'+n(sectionIndex+1)+'</span>'+escape(title)+'</h3><ol class="chain">'+items.map(item=>
+    '<li><div><strong>'+escape(item.title)+'</strong><span>'+escape(selectedLabel(item))+'</span></div><button type="button" data-step="'+item.id+'" aria-label="ویرایش '+escape(item.title+(item.scope?' · '+item.scope:''))+'">ویرایش</button></li>'
+  ).join('')+'</ol></section>').join('');
+  stage.innerHTML='<article class="okr-report"><header class="report-hero"><span class="report-kicker">گزارش طراحی و تسری OKR</span><h2 id="stage-title" tabindex="-1">جمع‌بندی راهبرد و OKR به‌پرور</h2><p>'+escape(scenario.name+' · '+plan.name)+'</p></header><section class="report-guardrail"><b>قاعدهٔ بازبینی</b><span>'+escape(scenario.trigger)+'</span><span>'+escape(plan.guardrail)+'</span></section>'+
+    sections+'<footer class="report-footer">این گزارش، خروجی آموزشی کارگاه است. پیش از تصویب، مقادیر مبنا و هدف با داده‌های رسمی شرکت اعتبارسنجی شوند.</footer></article><div class="actions report-actions"><button class="primary" type="button" id="print">چاپ یا ذخیرهٔ PDF</button><small>برای خروجی تمیز، در پنجرهٔ چاپ گزینهٔ «سرصفحه و پاصفحه» را خاموش کنید.</small></div>';
  }
  stage.addEventListener('change',event=>{
   if(event.target.name!=='answer')return;

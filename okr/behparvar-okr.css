@@ -16,7 +16,50 @@
 .connectors .connector header{border-inline-start:3px solid #ae233e;padding-inline-start:8px}
 .period-board button:focus-visible,.refcard button:focus-visible{outline:2px solid #0e609f;outline-offset:2px}
 
+/* Contextual guidance keeps the creation flow light until the user asks for help. */
+.bp-context-guide,.bp-inline-guide{border:1px solid #d6e1ed;border-radius:10px;background:#f8fbfe;margin:12px 0;padding:0;overflow:hidden}
+.bp-context-guide>summary,.bp-inline-guide>summary{list-style:none;cursor:pointer;color:#154f82;font-weight:750;padding:11px 13px;min-height:44px;display:flex;align-items:center;gap:8px}
+.bp-context-guide>summary::-webkit-details-marker,.bp-inline-guide>summary::-webkit-details-marker{display:none}
+.bp-context-guide>summary::before,.bp-inline-guide>summary::before{content:'؟';display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#e4f1fb;color:#125889;flex:none}
+.bp-context-guide[open]>summary,.bp-inline-guide[open]>summary{border-block-end:1px solid #d6e1ed;background:#fff}
+.bp-goal-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+.bp-goal-types button{text-align:start;min-height:92px;padding:10px;border-radius:9px;background:#fff}
+.bp-goal-types button b,.bp-goal-types button span{display:block}
+.bp-goal-types button span{font-size:12px;line-height:1.75;color:#5f7083;margin-top:3px}
+.bp-goal-types button[aria-pressed=true]{border-color:#2186bd;box-shadow:0 0 0 2px #dff2fc;background:#f6fcff}
+.bp-active-guide{padding:0 12px 13px}
+.bp-guide-copy{border-inline-start:3px solid #ae233e;padding:10px 13px;background:white;border-radius:8px}
+.bp-guide-copy h3{margin:2px 0 5px;font-size:16px}.bp-guide-copy p{margin:0 0 9px}.bp-guide-kicker{font-size:11px;color:#68788b}
+.bp-guide-copy small{display:block;margin-top:8px;color:#536578}
+.bp-guide-example{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;padding:9px 11px;border-radius:7px;background:#edf4fb;color:#263d56}
+.bp-inline-guide p{padding:11px 13px 0;margin:0}.bp-inline-guide .bp-guide-example{margin:10px 13px 13px}
+
+@media (max-width: 880px) {
+  body{padding-bottom:70px;font-size:15px;line-height:1.8}
+  .shell{display:block;min-height:100vh}
+  .rail{position:fixed;z-index:40;inset-inline:0;top:auto;bottom:0;width:auto!important;height:68px;display:flex;flex-direction:row;align-items:stretch;gap:2px;padding:5px 6px;border:0;border-block-start:1px solid #31425a;overflow-x:auto;overscroll-behavior-inline:contain}
+  .rail .mark{display:none}
+  .rail button,.rail a{width:62px!important;min-width:62px;min-height:56px;padding:3px 2px;margin:0!important;flex:none}
+  .rail .rail-bottom{margin-inline-start:0}
+  .side{display:flex;position:relative;top:auto;width:100%;height:auto;min-height:48px;padding:7px 10px;gap:6px;overflow-x:auto;border:0;border-block-end:1px solid var(--line);scrollbar-width:thin}
+  .side>h2,.side>.connection,.side>button.secondary{display:none}
+  .side .refsidegroup{display:contents}
+  .side .sideheading{display:none}
+  .side .refsidegroup button{display:flex;width:auto;min-width:max-content;min-height:38px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;flex:none}
+  .side .refsidegroup button.active{border-color:#b9d7e9;background:#edf7fc;color:#155d8b}
+  .top{position:sticky;top:0;z-index:20;padding:7px 12px;min-height:54px}
+  .top .row{flex:1;justify-content:flex-end}.top input{max-width:180px}
+  .content{padding:14px 12px 26px}
+  .content .panel{border-radius:10px}
+  .refmap{border-radius:10px}
+}
+
 @media (max-width: 520px) {
+  .top b{display:none}.top input{max-width:none;flex:1}.top .row{width:100%}
+  .head{align-items:flex-start}.head>.row{width:100%}
+  .head h1{font-size:22px}.content .panel h2{font-size:17px}
+  .bp-goal-types{grid-template-columns:1fr}
+  .bp-guide-example{grid-template-columns:1fr;gap:2px}
   .content .actionline {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

@@ -6,6 +6,8 @@
  const n=value=>format.format(value);
  const byId=id=>document.getElementById(id);
  const stage=byId('stage'), review=byId('review');
+ const mapButton=byId('path-map');
+ const departmentIcons={finance:'◈',people:'♧',it:'⌘',factory:'⚙',sales:'↗',supply:'▦',quality:'✓',logistics:'⇢'};
  const option=(value,label,detail='')=>({value,label,detail});
  const step=(id,title,definition,example,question,options,extra={})=>({id,title,definition,example,question,options,...extra});
  let state={answers:{},active:'scenario'};
@@ -90,21 +92,21 @@
   base.push(step(deptId,'انتخاب واحدهای سازمانی','اهداف و اقدامات را به واحدهایی بسپارید که می‌توانند بر نتیجه اثر مستقیم یا پشتیبان بگذارند.','برای ثبات کیفیت، خرید می‌تواند ثبات مواد را پیگیری کند و کنترل کیفیت، رهگیری و ریشه‌یابی را بهبود دهد.','کدام واحدها می‌توانند به تحقق این هدف کمک کنند؟ یک یا چند مورد را انتخاب کنید.',departments.map(id=>option(id,units[id].name)),{multiple:true}));
   const chosen=answer(deptId);
   if(!Array.isArray(chosen)||!chosen.length) return base;
-  for(const id of departments.filter(d=>chosen.includes(d))) appendScope(base,child,id,direction,scenario,owner);
+  for(const id of departments.filter(d=>chosen.includes(d))) appendScope(base,child,id,direction,scenario,owner,undefined,id);
   base.push(step(child+'-stress','آزمون سناریویی و مرور پیشرفت','راهبرد را در یک آینده متفاوت آزمایش کنید. اگر نشانه‌های تغییر ظاهر شدند، فرض‌ها و مقدار هدف را بازبینی کنید.','نشانه پایش: '+scenario.signal+' · آستانهٔ بازبینی: '+scenario.trigger,scenario.stress,list(scenario.responses),{context:plan.guardrail+' در دورهٔ آزمایشی، پیشرفت را هر هفته مرور کنید.'}));
   return base;
  }
- function appendScope(steps,prefix,unit,direction,scenario,parent,alias){
+ function appendScope(steps,prefix,unit,direction,scenario,parent,alias,department){
   const name=alias||units[unit].name, work=parent?.cash?cashWork(unit):units[unit][direction];
   const node={name};
   const key=prefix+'-'+unit+'-audit-'+(parent?.lineage||'root'), metricId=key+'-metric', goalId=key+'-goal';
-  const context={scope:name,section:key};
+  const context={scope:name,section:key,department,objective:work.objective};
   steps.push(step(goalId,'هدف راهبردی','تغییر مطلوب این سطح را مشخص کنید. هدف این واحد باید سهمی روشن در هدف بالادست داشته باشد.',work.objective,'کدام صورت‌بندی را برای این فصل ثبت می‌کنید؟',[
    option('whole',work.objective),option('focused','تمرکز بر بهبود «'+work.metrics[1].label+'» در این فصل')
   ],{...context,context:parent?'هم‌راستا با '+parent.name+(parent.result?' · '+parent.result:''):undefined}));
   steps.push(step(metricId,'شاخص عملکرد (KPI)','KPI عملکرد جاری را دوره‌به‌دوره نشان می‌دهد. در این تمرین یک تغییر فصلی در همان شاخص را به‌عنوان نتیجه کلیدی انتخاب می‌کنید. مقدار مبنا در این تمرین نمونه است.',work.metrics[0].label+' · واحد: '+work.metrics[0].unit,'در این سطح کدام شاخص برای پایش هدف مناسب‌تر است؟',work.metrics.map((m,i)=>option(String(i),m.label,'مقدار مبنا: '+n(m.base)+m.unit)).filter(o=>answer(goalId)!=='focused'||o.value==='1'),context));
   const metricIndex=answer(metricId), metric=work.metrics.find((_,i)=>String(i)===metricIndex);
-  if(!metric) return node;
+  if(!metric||!valid(steps.at(-1))) return node;
   const targetId=key+'-target-'+metricIndex+'-'+answer(goalId);
   const choices=targetOptions(metric,scenario);
   steps.push(step(targetId,'مقدار هدف و نتیجهٔ کلیدی (KR)','مقدار هدف نشان می‌دهد شاخص باید به چه عددی برسد. نتیجهٔ کلیدی می‌گوید شاخص از چه مقداری، به چه مقداری و تا چه زمانی تغییر کند.',kr(metric,choices[0],answer(goalId)),'کدام سطح تغییر با سناریو و ظرفیت این واحد سازگارتر است؟',choices.map((value,i)=>option(String(value),kr(metric,value,answer(goalId)),i===0?'تعهد محتاطانه‌تر در این سناریو':'تعهد بلندپروازانه‌تر با ظرفیت و منابع بیشتر')),context));
@@ -126,7 +128,8 @@
    sales:['زمان وصول فاکتور مشتری','پیش از سررسید، اختلاف فاکتور را با مشتری حل کنیم.'],
    logistics:['زمان انتظار کالای فروش‌رفته برای ارسال','برای سفارش آماده، نوبت حمل رزرو کنیم.'],
    finance:['زمان وصول مطالبات','پرونده‌های وصول را بر اساس سررسید پیگیری کنیم.'],
-   people:['زمان انتظار ارسال ناشی از کمبود نیروی مجاز','جانشین تأییدشده برای شیفت ارسال تعیین کنیم.']
+   people:['زمان انتظار ارسال ناشی از کمبود نیروی مجاز','جانشین تأییدشده برای شیفت ارسال تعیین کنیم.'],
+   it:['فاصلهٔ تحویل تا ثبت سند تحویل در سامانه','ثبت دیجیتال سند تحویل را به صدور فاکتور وصل کنیم.']
   };
   const [label,action]=rows[unit];
   return {objective:'با کاهش «'+label+'» بخشی از نقدینگی را آزاد کنیم.',metrics:['میانگین','صدک نودم'].map((stat,i)=>({label:stat+' '+label,unit:' روز',base:5+i*3,balanced:4+i*2,stretch:3+i*2})),actions:[action,action]};
@@ -153,30 +156,65 @@
   save();
   render(true);
  }
+ function canOpen(item,steps){
+  const preceding=steps.slice(0,steps.indexOf(item));
+  return preceding.every(prior=>item.department&&prior.department&&prior.department!==item.department||valid(prior));
+ }
+ function pathButton(item,steps,label){
+  if(!item) return '<span class="path-pending">'+escape(label)+'</span>';
+  const open=canOpen(item,steps);
+  return '<button type="button" data-step="'+escape(item.id)+'" '+(open?'':'disabled')+'><span>'+escape(label||item.title)+'</span><small>'+(valid(item)?'✓ ثبت شده':open?'باز کردن ←':'در انتظار گام قبلی')+'</small></button>';
+ }
+ function renderMap(steps){
+  const ultimate=steps.find(item=>item.id==='identity-ultimate');
+  const stress=steps.find(item=>item.id.endsWith('-stress'));
+  const unitSelection=steps.find(item=>item.multiple);
+  const foundation=steps.filter(item=>!item.department&&item!==stress);
+  const direction=answer('direction')||'growth';
+  const displayOrder=['finance','people','it','factory','sales','supply','quality','logistics'];
+  const cards=displayOrder.map(id=>{
+   const unitSteps=steps.filter(item=>item.department===id);
+   const next=unitSteps.find(item=>!valid(item))||unitSteps[0];
+   const work=units[id][direction];
+   const status=!unitSteps.length?'نمونهٔ آموزشی':unitSteps.length===4&&unitSteps.every(valid)?'تکمیل شد':'در حال طراحی';
+   return '<article class="branch-card"><h4><span aria-hidden="true">'+departmentIcons[id]+'</span>'+escape(units[id].name)+'</h4><small>'+status+'</small><p>'+escape(unitSteps[0]?.objective||work.objective)+'</p>'+
+    (next?pathButton(next,steps,'ورود به مسیر')+'<details><summary>دیدن گام‌های واحد</summary>'+unitSteps.map(item=>pathButton(item,steps)).join('')+'</details>':'<details><summary>دیدن نمونهٔ نتیجهٔ کلیدی</summary><p>'+escape(kr(work.metrics[0],work.metrics[0].balanced))+'</p></details>')+'</article>';
+  }).join('');
+  const roadmap=foundation.map(item=>pathButton(item,steps)).join('')+
+   (!foundation.some(item=>item.section)?pathButton(null,steps,'هدف و نتایج کلیدی بنگاه'):'')+
+   (!unitSelection?pathButton(null,steps,'انتخاب واحدهای سازمانی'):'');
+  stage.innerHTML='<div class="map-north"><span aria-hidden="true">✦</span><div><h2 id="stage-title" tabindex="-1">نقشهٔ کارگاه OKR</h2><b>هدف غایی · ستارهٔ شمالی</b><p>'+escape(ultimate&&valid(ultimate)?selectedLabel(ultimate):'مقصد بلندمدت به‌پرور را در گام «هدف غایی» مشخص کنید.')+'</p></div></div>'+
+   '<section class="map-section"><h3>راهبرد و هدف بالادست</h3><div class="map-steps">'+roadmap+'</div></section>'+
+   '<section class="map-section"><h3>مسیرهای موازی واحدها</h3><p>پس از ثبت هدف بالادست و انتخاب واحدها، مسیر واحدهای انتخاب‌شده را به هر ترتیبی باز کنید.</p><div class="map-branches">'+cards+'</div></section>'+
+   '<section class="map-section"><h3>بازبینی و گزارش</h3><div class="map-steps">'+pathButton(stress,steps,'آزمون سناریویی و مرور پیشرفت')+'</div></section>';
+ }
  function render(focus=false){
   const steps=build(), incomplete=steps.findIndex(s=>!valid(s));
   const complete=incomplete<0 && steps.at(-1)?.id.endsWith('-stress');
   let index=steps.findIndex(s=>s.id===state.active);
-  if(index<0 && !(complete&&state.active==='summary')) index=Math.max(0,incomplete);
-  if(incomplete>=0 && index>incomplete)index=incomplete;
-  const item=steps[index];
+  const onMap=state.active==='map';
+  if((index<0||!canOpen(steps[index],steps)) && !onMap && !(complete&&state.active==='summary')) index=Math.max(0,incomplete);
+  const item=onMap?undefined:steps[index];
   const progress=byId('step-progress');
   const answered=steps.filter(valid).length;
-  byId('step-label').textContent=item?(item.scope?item.scope+' · ':'')+'گام '+n(index+1):'جمع‌بندی';
+  byId('step-label').textContent=onMap?'نمای کلی':item?(item.scope?item.scope+' · ':'')+'گام '+n(index+1):'جمع‌بندی';
   progress.max=steps.length;progress.value=answered;
-  review.hidden=!complete||!item;
-  if(item) renderStep(item,steps,index);
+  review.hidden=!complete||(!item&&!onMap);
+  mapButton.hidden=onMap;
+  if(onMap) renderMap(steps);
+  else if(item) renderStep(item,steps,index);
   else renderSummary(steps);
   if(focus){byId('stage-title').focus({preventScroll:true});window.scrollTo(0,0);}
  }
  function renderStep(item,steps,index){
-  const previous=steps[index-1];
+  const preceding=steps[index-1];
+  const previous=item.department&&preceding?.department!==item.department?null:preceding;
   const context=item.context||((previous&&valid(previous)&&!previous.multiple&&!item.companyName&&!item.multiple&& !['scenario','direction'].includes(item.id))?selectedLabel(previous):'');
   const choices=item.options.map(o=>'<label class="choice"><input type="'+(item.multiple?'checkbox':'radio')+'" name="answer" value="'+escape(o.value)+'" '+(!item.multiple?'required ':'')+((item.multiple?answer(item.id)?.includes(o.value):answer(item.id)===o.value)?'checked':'')+'><span>'+escape(o.label)+(o.detail?'<span class="option-detail">'+escape(o.detail)+'</span>':'')+'</span></label>').join('');
   stage.innerHTML='<div class="stage-heading"><span>طراحی مرحله‌به‌مرحله</span><h2 id="stage-title" tabindex="-1">'+escape(item.title)+'</h2></div>'+ (context?'<p class="context">'+escape(context)+'</p>':'')+
     '<p class="step-intro">'+escape(item.definition)+'</p>'+guideMarkup(item)+
     '<form><fieldset><legend>'+escape(item.question)+'</legend>'+choices+'</fieldset>'+(item.companyName?'<label for="company-name">نام شرکت تابعه (اختیاری)</label><input id="company-name" name="companyName" dir="auto" maxlength="80" value="'+escape(answer(item.id+'-name')?.[answer(item.id)]||'')+'">':'')+'<p role="alert" id="choice-error" hidden>دست‌کم یک واحد را انتخاب کنید.</p>'+
-    '<div class="actions"><button type="submit" class="primary">'+(item.id.endsWith('-stress')?'دیدن جمع‌بندی':'گام بعدی ←')+'</button>'+
+    '<div class="actions"><button type="submit" class="primary">'+(item.id.endsWith('-stress')?'دیدن جمع‌بندی':item.department&&conceptKey(item)==='initiative'?'ثبت و بازگشت به نقشه':'ثبت و ادامه ←')+'</button>'+
     (previous?'<button type="button" data-step="'+previous.id+'">گام قبل</button>':'')+'</div></form>'+
     (item.id==='scenario'?'<details class="sources"><summary>مبنای سناریوها</summary><p>سه سناریو برای تمرین طراحی شده‌اند. برای کاربرد در به‌پرور، نشانه‌ها و آستانه‌های بازبینی را با داده‌های شرکت تنظیم کنید.</p><a href="https://www.worldbank.org/ext/en/country/iran" target="_blank" rel="noopener noreferrer">زمینه اقتصاد ایران · بانک جهانی</a><br><a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/01/foresight-toolkit-for-resilient-public-policy_9ad1cd60/bcdd9304-en.pdf" target="_blank" rel="noopener noreferrer">سناریونویسی و آزمون راهبرد · OECD</a></details>':'');
   state.active=item.id;
@@ -214,7 +252,8 @@
    const names=state.answers[current.id+'-name']??={};names[choices[0]]=String(form.get('companyName')||'').trim();
   }
   const revised=build(), index=revised.findIndex(s=>s.id===current.id);
-  go(revised[index+1]?.id||'summary');
+  const next=revised[index+1];
+  go(current.multiple||current.department&&next?.department!==current.department?'map':next?.id||'summary');
  });
  stage.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button)return;
@@ -222,5 +261,6 @@
   if(button.id==='print')window.print();
  });
  review.addEventListener('click',()=>go('summary'));
+ mapButton.addEventListener('click',()=>go('map'));
  render();
 })();

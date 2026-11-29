@@ -1,5 +1,5 @@
 /* Canonical My Management Lab service worker: network-first updates, offline fallback. */
-const CACHE="mml-root-learning-v93";
+const CACHE="mml-root-learning-v94";
 // Pre-cache document URLs and the exact asset versions referenced by those pages.
 const CORE=[
   "./", "./404.html", "./app/icon.svg", "./assets/behparvar-brand-20261118.css?v=1",
@@ -39,7 +39,7 @@ const CORE=[
   "./assets/safar-session4-qr.svg", "./assets/safar-session5-qr.png", "./assets/safar-skill-badge-art-20261119.js?v=20261119-signature-v1", "./assets/safar-solo-coach-20261119.css?v=2",
   "./assets/safar-stage-celebration.svg", "./assets/safar-wizard-session5-20261117.js?v=photoaudit-20261119", "./assets/safar-wizard-v3.css?v=20261118-rwb", "./assets/safar-wizard-v3.js",
   "./assets/session2-context.css?v=20261118-rwb", "./assets/session2-experiential-v5.js?v=5", "./assets/session6-bsc-upgrade.css?v=20261123c", "./assets/session6-bsc-upgrade.js?v=20261129a",
-  "./assets/session6-okr-path.js?v=6", "./assets/session6-okr-path.js?v=7", "./assets/session6-okr-strategy.js?v=3", "./assets/session6-path.css?v=1", "./assets/session6-path.css?v=2", "./assets/session6-path.css?v=3",
+  "./assets/session6-okr-path.js?v=8", "./assets/session6-okr-strategy.js?v=4", "./assets/session6-path.css?v=1", "./assets/session6-path.css?v=2", "./assets/session6-path.css?v=4",
   "./assets/session6-strategic-pages.js?v=20261129a", "./assets/session6-strategic-tools.css?v=20261129a", "./assets/typography.css", "./assets/typography.css?v=20261118-rwb",
   "./assets/vazirmatn.woff2", "./audience-content.js?v=20261019-techniques", "./icons/icon-192.png", "./icons/icon-512.png",
   "./index.html", "./manifest.webmanifest", "./okr/", "./okr/behparvar-okr.css?v=20261129",

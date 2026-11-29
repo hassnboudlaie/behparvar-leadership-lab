@@ -1,6 +1,8 @@
 /* Independent Behparvar strategy-learning tools. Each tool has its own local report and storage. */
 (()=>{"use strict";
 const tool=document.body.dataset.tool;
+const number=new Intl.NumberFormat("fa-IR",{useGrouping:false});
+const decimal=new Intl.NumberFormat("fa-IR",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const fresh=()=>({role:"",pest:{},porter:{},swot:{s:[],w:[],o:[],t:[]},ansoff:"",q:{first:"",second:"",rows:{}},seven:{},bsc:{},action:""});
 const key="bp-s6-strategic-"+tool+"-v3";
@@ -8,14 +10,14 @@ let st=fresh();
 try{let saved=JSON.parse(localStorage.getItem(key)||"null");if(!saved){const legacy=JSON.parse(localStorage.getItem("bp-s6-strategic-toolkit-v2")||"null");if(legacy)saved=legacy}if(saved&&typeof saved==="object")st={...fresh(),...saved,swot:{...fresh().swot,...(saved.swot||{})},q:{...fresh().q,...(saved.q||{})}};}catch(e){}
 function val(path){return path.split(".").reduce((x,k)=>x?.[k],st)}
 function set(path,v){const a=path.split(".");let o=st;for(let i=0;i<a.length-1;i++)o=o[a[i]]??(o[a[i]]={});o[a[a.length-1]]=v}
-function store(){try{localStorage.setItem(key,JSON.stringify({role:st.role,[tool]:st[tool]}));$("saveStatus").textContent="پاسخ‌های همین ابزار روی این دستگاه ذخیره شد."}catch(e){$("saveStatus").textContent="ذخیره محلی امکان‌پذیر نیست. گزارش را دریافت کنید."}}
+function store(){try{localStorage.setItem(key,JSON.stringify({role:st.role,[tool]:st[tool]}));$("saveStatus").textContent="پاسخ‌ها در مرورگر این دستگاه ذخیره شد."}catch(e){$("saveStatus").textContent="مرورگر نتوانست پاسخ‌ها را ذخیره کند. برای نگه‌داشتن نتیجه، گزارش را دریافت کنید."}}
 const pest=[
 {id:"p",name:"سیاست و تجارت",desc:"چه تصمیم‌های کلان می‌توانند شکل صنعت خوراک را تغییر دهند؟",opts:[["1","تغییر سیاست واردات نهاده‌های خوراک"],["2","تغییر سیاست‌های حمایتی صنعت دام و طیور"],["3","تغییر روابط تجاری و دسترسی به بازارهای خارجی"]]},
 {id:"e",name:"شرایط اقتصادی",desc:"کدام روند اقتصادی برای آینده شرکت مهم‌تر است؟",opts:[["1","نوسان بلندمدت هزینه مواد اولیه"],["2","تغییر قدرت خرید دامداران و مرغداران"],["3","افزایش هزینه سرمایه‌گذاری و تأمین مالی"]]},
 {id:"s",name:"نیاز و انتظار بازار",desc:"آینده مشتریان و شیوه انتخاب آنان به چه سمتی می‌رود؟",opts:[["1","تقاضای بیشتر برای خوراک تخصصی و متناسب با نیاز"],["2","توجه بیشتر به اعتبار کیفیت و سلامت محصول"],["3","افزایش حساسیت خریداران به سلامت و منشأ خوراک"]]},
 {id:"t",name:"فناوری",desc:"چه فناوری‌هایی می‌توانند مزیت رقابتی آینده را بسازند؟",opts:[["1","فرمولاسیون و پژوهش تغذیه پیشرفته"],["2","ردیابی دیجیتال کیفیت در زنجیره تأمین"],["3","تحلیل داده برای شناخت تقاضا و بازار"]]},
 {id:"l",name:"قانون و استاندارد",desc:"کدام تحول قانونی بر جهت‌گیری شرکت اثر می‌گذارد؟",opts:[["1","سخت‌گیرانه‌تر شدن استانداردهای کیفیت و ایمنی"],["2","تغییر الزامات مجوز تولید و عرضه"],["3","تغییر قوانین محیط کار و تجارت"]]},
-{id:"n",name:"محیط‌زیست و منابع",desc:"چه تغییر بلندمدتی در منابع طبیعی مهم است؟",opts:[["1","تأثیر تغییر اقلیم بر عرضه نهاده‌های کشاورزی"],["2","افزایش اهمیت تولید کم‌ضایعات و مصرف انرژی"],["3","افزایش انتظار بازار نسبت به پایداری تولید"]]}
+{id:"n",name:"محیط‌زیست و منابع",desc:"چه تغییر بلندمدتی در منابع طبیعی مهم است؟",opts:[["1","تأثیر تغییر اقلیم بر عرضه نهاده‌های کشاورزی"],["2","افزایش اهمیت کاهش ضایعات و مصرف انرژی"],["3","افزایش انتظار بازار نسبت به پایداری تولید"]]}
 ];
 const porter=[
 {id:"r",name:"رقابت شرکت‌های موجود",desc:"رقبای کنونی چقدر انتخاب‌های رشد به‌پرور را محدود می‌کنند؟"},
@@ -41,7 +43,7 @@ const seven=[
 {id:"structure",name:"ساختار",desc:"آیا تقسیم مسئولیت و اختیار برای اجرای راهبرد مناسب است؟"},
 {id:"systems",name:"سیستم‌ها",desc:"آیا بودجه‌ریزی، اطلاعات و نظام ارزیابی از راهبرد پشتیبانی می‌کنند؟"},
 {id:"values",name:"ارزش‌های مشترک",desc:"آیا ارزش‌های کیفیت، اعتماد و یادگیری پشت تصمیم‌های کلان دیده می‌شوند؟"},
-{id:"skills",name:"مهارت‌های کلیدی",desc:"آیا تخصص‌های مورد نیاز راهبرد آینده وجود دارد؟"},
+{id:"skills",name:"مهارت‌های کلیدی",desc:"آیا تخصص‌های موردنیاز برای اجرای راهبرد وجود دارد؟"},
 {id:"staff",name:"ترکیب نیروی انسانی",desc:"آیا ترکیب نیرو و جانشین‌پروری با راهبرد منتخب سازگار است؟"},
 {id:"style",name:"سبک رهبری",desc:"آیا شیوه رهبری، همکاری بین واحدها را در اجرای راهبرد تقویت می‌کند؟"}
 ];
@@ -82,7 +84,7 @@ markup='<div class="choice-grid">'+strats.map(d=>'<label><input type="radio" nam
 }else if(tool==="qspm"){
 markup='<div class="strategy-pair"><label>راهبرد اول'+choices(strats.map(d=>[d.id,d.name]),"q.first","راهبرد اول")+'</label><label>راهبرد دوم'+choices(strats.map(d=>[d.id,d.name]),"q.second","راهبرد دوم")+'</label></div>'+
 '<div class="scroll-table"><table><thead><tr><th scope="col">عامل مؤثر بر آینده</th><th scope="col">اهمیت<br><small>۱ تا ۵</small></th><th scope="col">جذابیت راهبرد اول<br><small>۰ تا ۴</small></th><th scope="col">جذابیت راهبرد دوم<br><small>۰ تا ۴</small></th></tr></thead><tbody>'+
-fallback.map(f=>'<tr><th scope="row">'+esc(f.name)+'<br><small>'+esc(f.tag)+'</small></th><td>'+choices([[1,"۱"],[2,"۲"],[3,"۳"],[4,"۴"],[5,"۵"]],"q.rows."+f.id+".w","اهمیت")+'</td><td>'+choices([[0,"۰ - بی‌ارتباط"],[1,"۱ - کم"],[2,"۲ - متوسط"],[3,"۳ - زیاد"],[4,"۴ - بسیار زیاد"]],"q.rows."+f.id+".a","جذابیت اول")+'</td><td>'+choices([[0,"۰ - بی‌ارتباط"],[1,"۱ - کم"],[2,"۲ - متوسط"],[3,"۳ - زیاد"],[4,"۴ - بسیار زیاد"]],"q.rows."+f.id+".b","جذابیت دوم")+'</td></tr>').join("")+'</tbody></table></div><p class="hint">اهمیت یک عامل برای هر دو راهبرد یکسان است. جذابیت یعنی آن عامل چقدر انتخاب هر راهبرد را موجه می‌کند. اگر یک عامل به هیچ‌کدام ارتباط ندارد، برای هر دو گزینه صفر بگذارید.</p>';
+fallback.map(f=>'<tr><th scope="row">'+esc(f.name)+'<br><small>'+esc(f.tag)+'</small></th><td>'+choices([[1,"۱"],[2,"۲"],[3,"۳"],[4,"۴"],[5,"۵"]],"q.rows."+f.id+".w","اهمیت")+'</td><td>'+choices([[0,"۰ - بی‌ارتباط"],[1,"۱ - کم"],[2,"۲ - متوسط"],[3,"۳ - زیاد"],[4,"۴ - بسیار زیاد"]],"q.rows."+f.id+".a","جذابیت اول")+'</td><td>'+choices([[0,"۰ - بی‌ارتباط"],[1,"۱ - کم"],[2,"۲ - متوسط"],[3,"۳ - زیاد"],[4,"۴ - بسیار زیاد"]],"q.rows."+f.id+".b","جذابیت دوم")+'</td></tr>').join("")+'</tbody></table></div><p class="hint">اهمیت یک عامل برای هر دو راهبرد یکسان است. جذابیت یعنی آن عامل چقدر انتخاب هر راهبرد را موجه می‌کند. اگر عاملی به هیچ‌کدام مربوط نیست، جذابیت هر دو راهبرد را صفر بگذارید.</p>';
 }else if(tool==="seven"){
 markup=seven.map(d=>question(d.name,d.desc,selectRow("ارزیابی اولیه:",choices(fit,"seven."+d.id,"وضعیت را انتخاب کنید")))).join("");
 }else if(tool==="bsc"){
@@ -98,21 +100,21 @@ const state=x=>x==="o"?"فرصت":x==="t"?"تهدید":"نیازمند بررس�
 if(tool==="pest"){
 total=pest.length;const impacts={o:[],t:[],x:[]};
 for(const d of pest){const f=val("pest."+d.id+".factor"),e=val("pest."+d.id+".impact");
-if(f&&e){completeness++;impacts[e]?.push(d.name);lines.push(d.name+" — "+getOpt(d.opts,f)+"؛ ارزیابی اولیه: "+state(e));}else lines.push(d.name+" — تکمیل نشده");}
+if(f&&e){completeness++;impacts[e]?.push(d.name);lines.push(d.name+" · "+getOpt(d.opts,f)+" | ارزیابی اولیه: "+state(e));}else lines.push(d.name+" — تکمیل نشده");}
 remaining=total-completeness;
-insight="ابعاد فرصت: "+(impacts.o.join("، ")||"ثبت نشده")+" | ابعاد تهدید: "+(impacts.t.join("، ")||"ثبت نشده")+". این تحلیل از محیط بیرونی است، نه تأیید وضعیت داخلی شرکت.";
+insight="ابعاد فرصت: "+(impacts.o.join("، ")||"ثبت نشده")+" | ابعاد تهدید: "+(impacts.t.join("، ")||"ثبت نشده")+". برای سنجش اثر هر روند بر شرکت، شواهد بازار و صنعت را بررسی کنید.";
 }else if(tool==="porter"){
-total=porter.length;const highs=[];for(const d of porter){const v=val("porter."+d.id);if(v)completeness++;if(v==="3")highs.push(d.name);lines.push(d.name+" — "+(getOpt(levels,v)||"تکمیل نشده"));}
+total=porter.length;const highs=[];for(const d of porter){const v=val("porter."+d.id);if(v)completeness++;if(v==="3")highs.push(d.name);lines.push(d.name+" · "+(getOpt(levels,v)||"تکمیل نشده"));}
 remaining=total-completeness;
 insight="فشارهای بالقوه زیاد: "+(highs.join("، ")||"موردی انتخاب نشده")+". جمع‌بندی درباره جذابیت صنعت به داده واقعی و مقایسه با رقبا نیاز دارد.";
 }else if(tool==="swot"){
-total=4;for(const d of swot){const arr=(st.swot[d.id]||[]).map(k=>getOpt(d.opts,k)).filter(Boolean);if(arr.length)completeness++;lines.push(d.name+" — "+(arr.join("، ")||"تکمیل نشده"));}
+total=4;for(const d of swot){const arr=(st.swot[d.id]||[]).map(k=>getOpt(d.opts,k)).filter(Boolean);if(arr.length)completeness++;lines.push(d.name+" · "+(arr.join("، ")||"تکمیل نشده"));}
 remaining=total-completeness;
-insight="این چهار دسته یک تصویر اولیه از مسائل راهبردی‌اند. گزینه‌های قوت و ضعف باید با شواهد درون شرکت و فرصت و تهدید با اطلاعات بازار تأیید شوند؛ فهرست به‌تنهایی استراتژی نیست.";
+insight="این چهار دسته یک تصویر اولیه از مسائل راهبردی‌اند. قوت‌ها و ضعف‌ها را با شواهد درون شرکت و فرصت‌ها و تهدیدها را با داده‌های بازار بررسی کنید.";
 }else if(tool==="ansoff"){
 total=1;const d=strats.find(x=>x.id===st.ansoff);completeness=d?1:0;remaining=1-completeness;
 lines=d?["مسیر پیشنهادی رشد: "+d.name,"نوع محصول و بازار: "+d.desc,"منطق رشد: "+d.why,"پیش‌نیاز بررسی: "+d.test]:["هنوز مسیر رشد انتخاب نشده است."];
-insight="انتخاب یک خانه در ماتریس آنسوف «فرضیه رشد» است، نه مجوز سرمایه‌گذاری. باید با توان شرکت و پتانسیل بازار راستی‌آزمایی شود.";
+insight="مسیر انتخابی یک فرضیهٔ رشد است. پیش از تصمیم به سرمایه‌گذاری، آن را با توان شرکت و ظرفیت بازار بسنجید.";
 }else if(tool==="qspm"){
 total=fallback.length+1;const a=strats.find(x=>x.id===val("q.first")),b=strats.find(x=>x.id===val("q.second"));
 const distinct=!!(a&&b&&a.id!==b.id);completeness=distinct?1:0;
@@ -121,26 +123,26 @@ else if(!distinct)lines.push("راهبردهای اول و دوم باید مت�
 else lines.push("راهبرد اول: "+a.name+" | راهبرد دوم: "+b.name);
 let wa=0,wb=0,tw=0,valid=true,used=0;
 for(const f of fallback){const r=st.q.rows?.[f.id]||{};const complete=r.w!=null&&r.w!==""&&r.a!=null&&r.a!==""&&r.b!=null&&r.b!=="";
-if(complete){if((String(r.a)==="0")!==(String(r.b)==="0"))valid=false;else completeness++;tw+=Number(r.w);wa+=Number(r.w)*Number(r.a);wb+=Number(r.w)*Number(r.b);used++;lines.push(f.name+" — اهمیت: "+r.w+"، جذابیت اول: "+r.a+"، جذابیت دوم: "+r.b);}
+if(complete){if((String(r.a)==="0")!==(String(r.b)==="0"))valid=false;else completeness++;tw+=Number(r.w);wa+=Number(r.w)*Number(r.a);wb+=Number(r.w)*Number(r.b);used++;lines.push(f.name+" — اهمیت: "+number.format(r.w)+"، جذابیت اول: "+number.format(r.a)+"، جذابیت دوم: "+number.format(r.b));}
 else lines.push(f.name+" — تکمیل نشده");}
 remaining=total-completeness;
-if(!valid){insight="در یک عامل، صفر فقط وقتی درست است که آن عامل برای هیچ‌کدام از دو راهبرد مرتبط نباشد؛ لطفاً صفر را برای هر دو انتخاب کنید یا هر دو را از ۱ تا ۴ امتیاز دهید.";completeness=Math.min(completeness,total-1);remaining=total-completeness;}
-else if(distinct&&used===fallback.length&&tw>0){const A=wa/tw,B=wb/tw;lines.push("امتیاز وزنی راهبرد اول: "+A.toFixed(2),"امتیاز وزنی راهبرد دوم: "+B.toFixed(2));insight=A>B?"بر پایه قضاوت‌های فعلی، «"+a.name+"» امتیاز بیشتری دارد.":B>A?"بر پایه قضاوت‌های فعلی، «"+b.name+"» امتیاز بیشتری دارد.":"بر پایه قضاوت‌های فعلی، امتیاز دو راهبرد یکسان است.";insight+=" وزن اهمیت هر عامل بر مجموع اهمیت‌ها تقسیم شده و در جذابیت ضرب شده است. نتیجه به داده‌ها و داوری افراد وابسته است.";}
+if(!valid){insight="اگر عاملی به هیچ‌یک از دو راهبرد مربوط نیست، هر دو امتیاز را صفر بگذارید. در سایر موارد، برای هر راهبرد امتیازی از ۱ تا ۴ انتخاب کنید.";completeness=Math.min(completeness,total-1);remaining=total-completeness;}
+else if(distinct&&used===fallback.length&&tw>0){const A=wa/tw,B=wb/tw;lines.push("امتیاز وزنی راهبرد اول: "+decimal.format(A),"امتیاز وزنی راهبرد دوم: "+decimal.format(B));insight=A>B?"بر پایه قضاوت‌های فعلی، «"+a.name+"» امتیاز بیشتری دارد.":B>A?"بر پایه قضاوت‌های فعلی، «"+b.name+"» امتیاز بیشتری دارد.":"بر پایه قضاوت‌های فعلی، امتیاز دو راهبرد یکسان است.";insight+=" وزن هر عامل از تقسیم اهمیت آن بر مجموع اهمیت‌ها به دست می‌آید. برای هر راهبرد، وزن عامل در امتیاز جذابیت ضرب می‌شود. نتیجه به داده‌ها و داوری افراد وابسته است.";}
 else insight="برای نتیجه معتبر آموزشی، دو راهبرد متفاوت و امتیازهای هر شش عامل را کامل کنید.";
 }else if(tool==="seven"){
-total=seven.length;let gaps=[],uncertain=[];for(const d of seven){const v=val("seven."+d.id);if(v)completeness++;if(v==="no")gaps.push(d.name);if(v==="x")uncertain.push(d.name);lines.push(d.name+" — "+(getOpt(fit,v)||"تکمیل نشده"));}
-remaining=total-completeness;insight="ابعاد نیازمند تقویت در برداشت اولیه: "+(gaps.join("، ")||"موردی انتخاب نشده")+". ابعاد با شواهد ناکافی: "+(uncertain.join("، ")||"موردی ثبت نشده")+". آمادگی اجرای راهبرد نیازمند هم‌راستایی هفت عامل است، نه صرفاً خوب بودن تک‌تک آن‌ها.";
+total=seven.length;let gaps=[],uncertain=[];for(const d of seven){const v=val("seven."+d.id);if(v)completeness++;if(v==="no")gaps.push(d.name);if(v==="x")uncertain.push(d.name);lines.push(d.name+" · "+(getOpt(fit,v)||"تکمیل نشده"));}
+remaining=total-completeness;insight="ابعاد نیازمند تقویت در برداشت اولیه: "+(gaps.join("، ")||"موردی انتخاب نشده")+". ابعاد با شواهد ناکافی: "+(uncertain.join("، ")||"موردی ثبت نشده")+". برای سنجش آمادگی اجرا، هماهنگی هفت عامل را در کنار هم بررسی کنید.";
 }else if(tool==="bsc"){
-total=bsc.length;let count=0;for(const d of bsc){const m=val("bsc."+d.id+".metric"),h=val("bsc."+d.id+".horizon");if(m&&h)completeness++;if(m)count++;lines.push(d.name+" — "+(getOpt(d.opts,m)||"هدف تعیین نشده")+"؛ "+({year:"افق یک‌ساله",three:"افق سه‌ساله",research:"ابتدا تعیین خط مبنا"}[h]||"افق تعیین نشده"));}
+total=bsc.length;let count=0;for(const d of bsc){const m=val("bsc."+d.id+".metric"),h=val("bsc."+d.id+".horizon");if(m&&h)completeness++;if(m)count++;lines.push(d.name+" · "+(getOpt(d.opts,m)||"هدف تعیین نشده")+"؛ "+({year:"افق یک‌ساله",three:"افق سه‌ساله",research:"ابتدا تعیین خط مبنا"}[h]||"افق تعیین نشده"));}
 remaining=total-completeness;insight="چهار منظر، یک پیش‌نویس کارت امتیازی راهبردی ساخته‌اند. برای نسخه اجرایی باید مقدار مبنا، هدف عددی معتبر، مسئول شاخص و ارتباط علت‌ومعلولی اهداف مشخص شود؛ صرفِ انتخاب چهار شاخص معادل BSC نهایی نیست.";
 }
 return {lines,insight,remaining,total,done:completeness};
 }
 function renderReport(){
 const r=analysis(),pct=r.total?Math.round(r.done/r.total*100):0;
-$("statusPill").textContent=r.remaining===0?"تکمیل‌شده":"پیش‌نویس · "+r.done+" از "+r.total+" مورد";
+$("statusPill").textContent=r.remaining===0?"تکمیل‌شده":"پیش‌نویس · "+number.format(r.done)+" از "+number.format(r.total)+" مورد";
 $("toolProgress").style.width=pct+"%";
-$("toolResult").innerHTML='<p class="output-status">'+(r.remaining===0?"پاسخ‌های این ابزار تکمیل شده‌اند.":"برای تکمیل این ابزار، "+r.remaining+" مورد باقی مانده است.")+'</p><div class="output-list">'+r.lines.map(l=>'<div class="output-line">'+esc(l)+'</div>').join("")+'</div><p class="output-insight"><strong>برداشت از تحلیل:</strong> '+esc(r.insight)+'</p><p class="output-caveat">وضعیت این گزارش: '+(r.remaining===0?"تکمیل‌شده":"پیش‌نویس")+' | فرضیه‌های آموزشی و انتخاب‌های کاربر؛ بدون تأیید داده‌های واقعی شرکت.</p>';
+$("toolResult").innerHTML='<p class="output-status">'+(r.remaining===0?"پاسخ‌های این ابزار تکمیل شده‌اند.":"برای تکمیل این ابزار، "+number.format(r.remaining)+" مورد باقی مانده است.")+'</p><div class="output-list">'+r.lines.map(l=>'<div class="output-line">'+esc(l)+'</div>').join("")+'</div><p class="output-insight"><strong>برداشت از تحلیل:</strong> '+esc(r.insight)+'</p><p class="output-caveat">وضعیت این گزارش: '+(r.remaining===0?"تکمیل‌شده":"پیش‌نویس")+' | این گزارش بر پایهٔ انتخاب‌های شما در تمرین تنظیم شده است.</p>';
 }
 function reportText(){const r=analysis(),head=$("toolTitle").textContent.trim();return "به‌پرور | جلسه ششم\n"+head+"\nگزارش اختصاصی این ابزار — "+(r.remaining===0?"تکمیل‌شده":"پیش‌نویس")+"\nنقش پاسخ‌دهنده: "+(st.role==="manager"?"مدیر":st.role==="supervisor"?"سرپرست":"تعیین نشده")+"\n\n"+r.lines.join("\n")+"\n\nبرداشت از تحلیل:\n"+r.insight+"\n\nیادداشت روش‌شناختی: پاسخ‌ها فرضیه‌های آموزشی‌اند؛ نتایج واقعی به داده معتبر، شواهد و بررسی جمعی نیاز دارند.\n";}
 function download(){
@@ -149,7 +151,7 @@ a.href=url;a.download="Behparvar-Session6-"+tool.toUpperCase()+"-Report.txt";doc
 }
 document.addEventListener("change",e=>{
 const el=e.target;if(!el)return;
-if(el.dataset.many){const a=st.swot[el.dataset.many]||[];if(el.checked&&a.length>=2){el.checked=false;$("saveStatus").textContent="در هر خانه SWOT فقط دو گزینه انتخاب کنید.";return}
+if(el.dataset.many){const a=st.swot[el.dataset.many]||[];if(el.checked&&a.length>=2){el.checked=false;$("saveStatus").textContent="در هر بخش ماتریس می‌توانید حداکثر دو گزینه انتخاب کنید.";return}
 st.swot[el.dataset.many]=el.checked?[...a,el.value]:a.filter(x=>x!==el.value);
 }else if(el.dataset.path)set(el.dataset.path,el.value);
 else if(el.name==="role")st.role=el.value;
@@ -158,6 +160,6 @@ store();renderReport();
 });
 $("download").addEventListener("click",download);
 $("print").addEventListener("click",()=>window.print());
-$("reset").addEventListener("click",()=>{if(!confirm("فقط پاسخ‌های همین ابزار حذف و از ابتدا آغاز شود؟"))return;st=fresh();store();renderForm();$("saveStatus").textContent="پاسخ‌های همین ابزار پاک شدند.";});
+$("reset").addEventListener("click",()=>{if(!confirm("پاسخ‌های این کاربرگ را پاک می‌کنید و از ابتدا شروع می‌کنید؟"))return;st=fresh();store();renderForm();$("saveStatus").textContent="پاسخ‌های همین ابزار پاک شدند.";});
 renderForm();
 })();

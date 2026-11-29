@@ -26,7 +26,7 @@
  const list=labels=>labels.map((label,i)=>option(String(i),label));
  function build(){
   const base=[
-   step('scenario','موقعیت راهبردی به‌پرور','فرض کارگاه برای ایران امروز، محیط پرنوسان و آینده نامطمئن است. نرخ ارز، هزینه نهاده، انرژی و تقاضا ممکن است هم‌زمان تغییر کنند.','در به‌پرور ممکن است برای یک سفارش، هم تأمین ماده اولیه عقب بیفتد و هم مشتری خریدش را کم کند.','برای طراحی فصل آینده، کدام آینده محتمل را مبنا می‌گیرید؟',Object.entries(scenarios).map(([id,s])=>option(id,s.name,s.story))),
+   step('scenario','موقعیت راهبردی به‌پرور','در این کارگاه فرض کنید نرخ ارز، بهای نهاده‌ها، دسترسی به انرژی و تقاضای مشتری ممکن است در یک فصل هم‌زمان تغییر کنند.','در به‌پرور ممکن است برای یک سفارش، هم تأمین ماده اولیه عقب بیفتد و هم مشتری خریدش را کم کند.','برای برنامه‌ریزی فصل آینده، کدام سناریو را مبنا می‌گیرید؟',Object.entries(scenarios).map(([id,s])=>option(id,s.name,s.story))),
    step('direction','جهت‌گیری راهبردی','رشد و بقا جهت‌گیری‌اند. تمایز و رهبری هزینه شیوه رقابت‌اند. در این تمرین دو ترکیب را می‌سنجید.','به‌پرور می‌تواند برای رشد روی خدمت و کیفیت قابل تشخیص سرمایه‌گذاری کند یا برای بقا با حفظ کیفیت، هزینه هر تن و مصرف نقد را پایین بیاورد.','در سناریوی انتخاب‌شده، چه راهبردی را مبنا می‌گذارید؟',Object.entries(plans).map(([id,p])=>option(id,p.name,p.advantage)),{context:scenarios[answer('scenario')]?.story})
   ];
   const scenario=scenarios[answer('scenario')], direction=answer('direction'), plan=plans[direction];
@@ -34,7 +34,7 @@
   const prefix=answer('scenario')+'-'+direction;
   const growth=direction==='growth';
   const directionSteps=[
-   ['ultimate','هدف غایی','هدف غایی، مأموریت و چشم‌انداز را در یک جمله جمع می‌کند: برای چه کسی چه تغییری می‌سازیم و موفقیت بلندمدت چگونه دیده می‌شود؟',['پرورش‌دهندگان با دسترسی پایدار به خوراک ایمن و قابل اتکا، تولید قابل پیش‌بینی‌تری داشته باشند.','شریک قابل اعتماد پرورش‌دهندگان باشیم تا بتوانند کیفیت تولید خود را پایدار نگه دارند.']],
+   ['ultimate','هدف غایی','هدف غایی روشن می‌کند برای چه کسانی چه تغییری می‌خواهیم ایجاد کنیم و موفقیت بلندمدت چه شکلی دارد.',['پرورش‌دهندگان با دسترسی پایدار به خوراک ایمن و قابل اتکا، تولید قابل پیش‌بینی‌تری داشته باشند.','شریک قابل اعتماد پرورش‌دهندگان باشیم تا بتوانند کیفیت تولید خود را پایدار نگه دارند.']],
    ['mission','مأموریت','امروز برای چه کسی چه ارزشی ایجاد می‌کنیم؟',['تأمین خوراک ایمن و یکنواخت برای پرورش‌دهندگان','همراهی با پرورش‌دهندگان از طریق خوراک قابل رهگیری و خدمت فنی']],
    ['vision','چشم‌انداز','در افق بلندمدت به چه جایگاهی می‌خواهیم برسیم؟',['شریک منتخب پرورش‌دهندگان منطقه برای تأمین پایدار خوراک باشیم.','مرجع مورد اعتماد مشتریان هدف در کیفیت و رهگیری خوراک باشیم.']],
    ['values','ارزش سازمانی','حتی زیر فشار هزینه و زمان به چه رفتاری پایبندیم؟',['ایمنی خوراک را در هر تصمیم خرید حفظ کنیم.','مغایرت کیفیت را شفاف و سریع با مشتری در میان بگذاریم.']],
@@ -44,7 +44,7 @@
   base.push(...directionSteps.map(([id,title,definition,options])=>step((id==='pillar'?prefix:'identity')+'-'+id,title,definition,options[0],'کدام عبارت را برای به‌پرور انتخاب می‌کنید؟',list(options))));
   const group=appendScope(base,prefix,'group',direction,scenario);
   const companyId=prefix+'-company';
-  base.push(step(companyId,'انتخاب شرکت تابعه','هدف بنگاه می‌تواند مستقیم به دپارتمان‌های مرکزی یا از مسیر یک شرکت تابعه آبشاری شود.','هدف رشد خرید مجدد در بنگاه می‌تواند برای یک شرکت تولیدی به ثبات کیفیت و برای شرکت توزیعی به تحویل به‌موقع تبدیل شود.','این زنجیره از کدام مسیر پایین می‌رود؟',[
+  base.push(step(companyId,'انتخاب شرکت تابعه','می‌توانید هدف بنگاه را مستقیم به واحدهای مرکزی یا از مسیر یک شرکت تابعه به واحدهای مسئول پیوند دهید.','هدف رشد خرید مجدد در بنگاه می‌تواند برای یک شرکت تولیدی به ثبات کیفیت و برای شرکت توزیعی به تحویل به‌موقع تبدیل شود.','هدف بنگاه را از چه مسیری به واحدهای مسئول پیوند می‌دهید؟',[
    option('direct','مستقیم از بنگاه به دپارتمان‌ها'),option('production',units.production.name+' (نمونه)'),option('distribution',units.distribution.name+' (نمونه)')
   ],{companyName:true}));
   const company=answer(companyId);
@@ -53,11 +53,11 @@
   const companyName=answer(companyId+'-name')?.[company]||units[company]?.name;
   const owner=company==='direct'?group:appendScope(base,child,company,direction,scenario,group,companyName);
   const deptId=child+'-departments';
-  base.push(step(deptId,'انتخاب دپارتمان‌ها','اهداف و اقدامات را به واحدهایی بسپارید که می‌توانند بر نتیجه اثر مستقیم یا پشتیبان بگذارند.','برای ثبات کیفیت، خرید می‌تواند ثبات مواد را پیگیری کند و کنترل کیفیت، رهگیری و ریشه‌یابی را بهبود دهد.','کدام دپارتمان‌ها در این زنجیره نقش دارند؟ یک یا چند مورد را انتخاب کنید.',departments.map(id=>option(id,units[id].name)),{multiple:true}));
+  base.push(step(deptId,'انتخاب واحدهای سازمانی','اهداف و اقدامات را به واحدهایی بسپارید که می‌توانند بر نتیجه اثر مستقیم یا پشتیبان بگذارند.','برای ثبات کیفیت، خرید می‌تواند ثبات مواد را پیگیری کند و کنترل کیفیت، رهگیری و ریشه‌یابی را بهبود دهد.','کدام واحدها می‌توانند به تحقق این هدف کمک کنند؟ یک یا چند مورد را انتخاب کنید.',departments.map(id=>option(id,units[id].name)),{multiple:true}));
   const chosen=answer(deptId);
   if(!Array.isArray(chosen)||!chosen.length) return base;
   for(const id of departments.filter(d=>chosen.includes(d))) appendScope(base,child,id,direction,scenario,owner);
-  base.push(step(child+'-stress','آزمون سناریویی و مرور پیشرفت','راهبرد را در یک آینده متفاوت آزمایش کنید. اگر نشانه‌های تغییر ظاهر شدند، فرض‌ها و تارگت را بازبینی کنید.','نشانه پایش: '+scenario.signal+' · آستانه بازبینی: '+scenario.trigger,scenario.stress,list(scenario.responses),{context:plan.guardrail+' مرور منظم: هفتگی در مرحله آزمایشی.'}));
+  base.push(step(child+'-stress','آزمون سناریویی و مرور پیشرفت','راهبرد را در یک آینده متفاوت آزمایش کنید. اگر نشانه‌های تغییر ظاهر شدند، فرض‌ها و مقدار هدف را بازبینی کنید.','نشانه پایش: '+scenario.signal+' · آستانهٔ بازبینی: '+scenario.trigger,scenario.stress,list(scenario.responses),{context:plan.guardrail+' در دورهٔ آزمایشی، پیشرفت را هر هفته مرور کنید.'}));
   return base;
  }
  function appendScope(steps,prefix,unit,direction,scenario,parent,alias){
@@ -73,13 +73,13 @@
   if(!metric) return node;
   const targetId=key+'-target-'+metricIndex+'-'+answer(goalId);
   const choices=targetOptions(metric,scenario);
-  steps.push(step(targetId,'تارگت و نتیجه کلیدی (KR)','تارگت مقدار مقصد شاخص است. نتیجه کلیدی مقدار مبنا، تارگت و مهلت را در یک جمله به هم وصل می‌کند.',kr(metric,choices[0],answer(goalId)),'کدام سطح تغییر با سناریو و ظرفیت این واحد سازگارتر است؟',choices.map((value,i)=>option(String(value),kr(metric,value,answer(goalId)),i===0?'تعهد محتاطانه‌تر در این سناریو':'تعهد بلندپروازانه‌تر با ظرفیت و منابع بیشتر')),context));
+  steps.push(step(targetId,'مقدار هدف و نتیجهٔ کلیدی (KR)','مقدار هدف نشان می‌دهد شاخص باید به چه عددی برسد. نتیجهٔ کلیدی می‌گوید شاخص از چه مقداری، به چه مقداری و تا چه زمانی تغییر کند.',kr(metric,choices[0],answer(goalId)),'کدام سطح تغییر با سناریو و ظرفیت این واحد سازگارتر است؟',choices.map((value,i)=>option(String(value),kr(metric,value,answer(goalId)),i===0?'تعهد محتاطانه‌تر در این سناریو':'تعهد بلندپروازانه‌تر با ظرفیت و منابع بیشتر')),context));
   const target=answer(targetId);
   if(!choices.map(String).includes(target)) return node;
   node.lineage=(parent?.lineage||unit)+'-'+metricIndex;
   node.cash=parent?.cash||(unit==='group'&&direction==='survival'&&metricIndex==='1');
   node.result=kr(metric,target,answer(goalId));
-  steps.push(step(key+'-action-'+metricIndex,'اقدام اجرایی','اقدام کاری است که واحد مسئول برای تغییر نتیجه کلیدی انجام می‌دهد. اثر اقدام را در مرور هفتگی بررسی کنید.',work.actions[metricIndex],'برای شروع، کدام اقدام را به این واحد می‌سپارید؟',list([work.actions[metricIndex], 'ابتدا در یک واحد منتخب اجرا کنیم: '+work.actions[metricIndex]]),context));
+  steps.push(step(key+'-action-'+metricIndex,'اقدام اجرایی','اقدام کاری است که واحد مسئول برای تحقق نتیجهٔ کلیدی انجام می‌دهد. اثر اقدام را در مرور هفتگی بررسی کنید.',work.actions[metricIndex],'برای شروع، کدام اقدام را به این واحد می‌سپارید؟',list([work.actions[metricIndex], 'ابتدا در یک واحد منتخب اجرا کنیم: '+work.actions[metricIndex]]),context));
   return node;
  }
  function cashWork(unit){
@@ -95,7 +95,7 @@
    people:['زمان انتظار ارسال ناشی از کمبود نیروی مجاز','جانشین تأییدشده برای شیفت ارسال تعیین کنیم.']
   };
   const [label,action]=rows[unit];
-  return {objective:'با کاهش «'+label+'» به آزادسازی نقد کمک کنیم.',metrics:['میانگین','صدک نودم'].map((stat,i)=>({label:stat+' '+label,unit:' روز',base:5+i*3,balanced:4+i*2,stretch:3+i*2})),actions:[action,action]};
+  return {objective:'با کاهش «'+label+'» بخشی از نقدینگی را آزاد کنیم.',metrics:['میانگین','صدک نودم'].map((stat,i)=>({label:stat+' '+label,unit:' روز',base:5+i*3,balanced:4+i*2,stretch:3+i*2})),actions:[action,action]};
  }
  function targetOptions(metric,scenario){
   if(/نقد|مطالبات|وصول/.test(metric.label)||scenario===scenarios.opening) return [metric.balanced,metric.stretch];
@@ -141,10 +141,10 @@
   const choices=item.options.map(o=>'<label class="choice"><input type="'+(item.multiple?'checkbox':'radio')+'" name="answer" value="'+escape(o.value)+'" '+(!item.multiple?'required ':'')+((item.multiple?answer(item.id)?.includes(o.value):answer(item.id)===o.value)?'checked':'')+'><span>'+escape(o.label)+(o.detail?'<span class="option-detail">'+escape(o.detail)+'</span>':'')+'</span></label>').join('');
   stage.innerHTML='<h2 id="stage-title" tabindex="-1">'+escape(item.title)+'</h2>'+ (context?'<p class="context">'+escape(context)+'</p>':'')+
     '<p>'+escape(item.definition)+'</p><p class="example"><strong>مثال به‌پرور</strong><br>'+escape(item.example)+'</p>'+
-    '<form><fieldset><legend>'+escape(item.question)+'</legend>'+choices+'</fieldset>'+(item.companyName?'<label for="company-name">نام شرکت تابعه (اختیاری)</label><input id="company-name" name="companyName" maxlength="80" value="'+escape(answer(item.id+'-name')?.[answer(item.id)]||'')+'">':'')+'<p role="alert" id="choice-error" hidden>دست‌کم یک دپارتمان را انتخاب کنید.</p>'+
-    '<div class="actions"><button type="submit" class="primary">'+(item.id.endsWith('-stress')?'دیدن زنجیره کامل':'گام بعدی ←')+'</button>'+
+    '<form><fieldset><legend>'+escape(item.question)+'</legend>'+choices+'</fieldset>'+(item.companyName?'<label for="company-name">نام شرکت تابعه (اختیاری)</label><input id="company-name" name="companyName" dir="auto" maxlength="80" value="'+escape(answer(item.id+'-name')?.[answer(item.id)]||'')+'">':'')+'<p role="alert" id="choice-error" hidden>دست‌کم یک واحد را انتخاب کنید.</p>'+
+    '<div class="actions"><button type="submit" class="primary">'+(item.id.endsWith('-stress')?'دیدن جمع‌بندی':'گام بعدی ←')+'</button>'+
     (previous?'<button type="button" data-step="'+previous.id+'">گام قبل</button>':'')+'</div></form>'+
-    (item.id==='scenario'?'<details class="sources"><summary>مبنای سناریوها</summary><p>این سه وضعیت، آینده‌های محتمل برای تمرین‌اند. سیگنال‌ها و آستانه‌ها باید با داده‌های به‌پرور تنظیم شوند.</p><a href="https://www.worldbank.org/ext/en/country/iran" target="_blank" rel="noopener noreferrer">زمینه اقتصاد ایران · بانک جهانی</a><br><a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/01/foresight-toolkit-for-resilient-public-policy_9ad1cd60/bcdd9304-en.pdf" target="_blank" rel="noopener noreferrer">سناریونویسی و آزمون راهبرد · OECD</a></details>':'');
+    (item.id==='scenario'?'<details class="sources"><summary>مبنای سناریوها</summary><p>سه سناریو برای تمرین طراحی شده‌اند. برای کاربرد در به‌پرور، نشانه‌ها و آستانه‌های بازبینی را با داده‌های شرکت تنظیم کنید.</p><a href="https://www.worldbank.org/ext/en/country/iran" target="_blank" rel="noopener noreferrer">زمینه اقتصاد ایران · بانک جهانی</a><br><a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/01/foresight-toolkit-for-resilient-public-policy_9ad1cd60/bcdd9304-en.pdf" target="_blank" rel="noopener noreferrer">سناریونویسی و آزمون راهبرد · OECD</a></details>':'');
   state.active=item.id;
  }
  function renderSummary(steps){
@@ -152,14 +152,14 @@
   const outline=new Map();
   for(const item of steps){
    const key=item.section|| (item.id.endsWith('-stress')?'check-in':'foundation');
-   const title=item.scope||(key==='check-in'?'مرور و واکنش به تغییر سناریو':'مبنای راهبرد و دامنه آبشار');
+   const title=item.scope||(key==='check-in'?'مرور و واکنش به تغییر سناریو':'مبنای راهبرد و واحدهای درگیر');
    if(!outline.has(key))outline.set(key,{title,items:[]});
    outline.get(key).items.push(item);
   }
   const sections=[...outline.values()].map(({title,items})=>'<h3>'+escape(title)+'</h3><ol class="chain">'+items.map(item=>
     '<li><strong>'+escape(item.title)+'</strong><br>'+escape(selectedLabel(item))+' <button type="button" data-step="'+item.id+'" aria-label="ویرایش '+escape(item.title+(item.scope?' · '+item.scope:''))+'">ویرایش</button></li>'
   ).join('')+'</ol>').join('');
-  stage.innerHTML='<h2 id="stage-title" tabindex="-1">زنجیره استراتژی و OKR شما</h2><p class="example">'+escape(scenario.name+' · '+plan.name)+'<br>'+escape(scenario.trigger)+'<br>'+escape(plan.guardrail)+'</p>'+
+  stage.innerHTML='<h2 id="stage-title" tabindex="-1">جمع‌بندی راهبرد و OKR شما</h2><p class="example">'+escape(scenario.name+' · '+plan.name)+'<br>'+escape(scenario.trigger)+'<br>'+escape(plan.guardrail)+'</p>'+
     sections+'<div class="actions"><button class="primary" type="button" id="print">چاپ یا ذخیره PDF</button></div>';
  }
  stage.addEventListener('change',event=>{

@@ -38,7 +38,7 @@ else{const old=JSON.parse(localStorage.getItem("bp-s6-strategic-bsc-v3")||"null"
 const part=p=>s.parts[p.id]||{};
 const selected=p=>p.goals.find(g=>g[0]===part(p).goal);
 const findName=(arr,id)=>arr.find(x=>x.id===id)?.title||"";
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(s));$("saveStatus").textContent="پاسخ‌های این BSC در مرورگر ذخیره شدند."}catch(e){$("saveStatus").textContent="ذخیره خودکار ممکن نشد؛ خروجی را دریافت کنید."}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(s));$("saveStatus").textContent="پاسخ‌ها در مرورگر این دستگاه ذخیره شد."}catch(e){$("saveStatus").textContent="مرورگر نتوانست پاسخ‌ها را ذخیره کند. برای نگه‌داشتن نتیجه، گزارش را دریافت کنید."}}
 function radio(name,arr,current){return arr.map(x=>'<label><input type="radio" name="'+esc(name)+'" value="'+esc(x.id)+'"'+(x.id===current?" checked":"")+'><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.desc||"")+'</small></span></label>').join("")}
 function select(field,p,caption,arr,value,empty){const id=field+"-"+p;return '<label class="bsc-field"><span>'+esc(caption)+'</span><select data-bsc-field="'+id+'" aria-label="'+esc(caption)+'"><option value="">'+esc(empty||"انتخاب کنید")+'</option>'+arr.map(x=>'<option value="'+esc(x[0])+'"'+(String(value??"")===String(x[0])?" selected":"")+'>'+esc(x[1])+'</option>').join("")+'</select></label>'}
 function num(v,negative=false){if(v===null||v===undefined||String(v).trim()==="")return null;const n=Number(v);return Number.isFinite(n)&&n<=(100)&&n>=(negative?-100:0)?n:null;}
@@ -53,7 +53,7 @@ return{number:proposed,text:proposed.toLocaleString("fa-IR",{maximumFractionDigi
 }
 function drawAll(){
 $("themeChoices").innerHTML=radio("bsc-theme",themes,s.theme);
-$("reviewChoices").innerHTML=radio("bsc-review",[{id:"quarter",title:"هر سه ماه",desc:"مرور شاخص‌ها و ابتکارها"},{id:"half",title:"هر شش ماه",desc:"مرور نتایج و مفروضات استراتژی"}],s.review);
+$("reviewChoices").innerHTML=radio("bsc-review",[{id:"quarter",title:"هر سه ماه",desc:"مرور شاخص‌ها و ابتکارها"},{id:"half",title:"هر شش ماه",desc:"مرور نتایج و فرض‌های راهبرد"}],s.review);
 document.querySelectorAll('input[name="bsc-role"]').forEach(x=>x.checked=x.value===s.role);
 drawCards();drawReport();
 }
@@ -78,7 +78,7 @@ html+='<p class="bsc-target-preview">Target: '+esc(target(p).text)+'</p>';
 }
 return html+'</div></article>';
 }
-function drawCards(){ $("perspectiveForms").innerHTML=P.map(card).join("");for(const p of P){const m=$("mark-"+p.id);if(m)m.textContent=isComplete(p)?"تکمیل شده":"نیازمند انتخاب";} }
+function drawCards(){ $("perspectiveForms").innerHTML=P.map(card).join("");for(const p of P){const m=$("mark-"+p.id);if(m)m.textContent=isComplete(p)?"تکمیل‌شده":"نیازمند انتخاب";} }
 function isComplete(p){
 const z=part(p),o=selected(p),t=target(p);
 return !!(o&&z.delta&&z.horizon&&z.baselineStatus&&z.owner&&z.initiative!==undefined&&z.initiative!==""&&!(z.baselineStatus==="known"&&num(z.baseline,p.id==="f"&&o[0]==="f1")===null)&&!t.error);
@@ -92,8 +92,8 @@ return{p,z,o,t,base,real,initiative:o?.[4]?.[Number(z.initiative)]||"—"};
 function audit(){
 const rs=P.map(row),complete=rs.filter(r=>isComplete(r.p)).length,ready=rs.filter(r=>r.t.number!==null).length,missing=[];
 if(!s.theme)missing.push("جهت‌گیری راهبردی کل شرکت هنوز انتخاب نشده است.");
-if(!s.review)missing.push("دوره بازنگری استراتژی هنوز انتخاب نشده است.");
-if(complete<4)missing.push((4-complete)+" منظر هنوز به‌طور کامل تکمیل نشده است.");
+if(!s.review)missing.push("فاصلهٔ زمانی بازبینی راهبرد هنوز انتخاب نشده است.");
+if(complete<4)missing.push((4-complete).toLocaleString("fa-IR")+" منظر هنوز تکمیل نشده است.");
 for(const r of rs){
 if(r.t.error)missing.push(r.p.title+": "+r.t.error);
 if(r.o&&s.theme&&!r.o[5].includes(s.theme))missing.push(r.p.title+": پیوند این هدف با جهت‌گیری اصلی نیازمند توضیح و شواهد است.");
@@ -105,14 +105,14 @@ return{rs,complete,ready,missing,done:!!(s.theme&&s.review&&complete===4)};
 function drawReport(){
 const a=audit();
 $("statusPill").textContent=a.done?(a.ready===4?"دارای اهداف عددی پیشنهادی":"کاربرگ آموزشی تکمیل‌شده"):"پیش‌نویس";
-$("progressText").textContent=a.complete+" از ۴ منظر تکمیل‌شده";
-$("readinessText").textContent="هدف عددی قابل محاسبه: "+a.ready+" از ۴ منظر";
+$("progressText").textContent=a.complete.toLocaleString("fa-IR")+" از ۴ منظر تکمیل‌شده";
+$("readinessText").textContent="منظرهای دارای مقدار هدف: "+a.ready.toLocaleString("fa-IR")+" از ۴ منظر";
 $("toolProgress").style.width=((Number(!!s.theme)+Number(!!s.review)+a.complete)/6*100)+"%";
-$("strategyMap").innerHTML='<div class="strategy-map-head"><strong>نقشه راهبردی پیشنهادی</strong><p>ارتباط میان اهداف، فرضیه‌ای است که باید در واقعیت سنجیده شود.</p></div><div class="map-theme">جهت‌گیری: '+esc(findName(themes,s.theme)||"تعیین نشده")+'</div><div class="map-chain">'+a.rs.map((r,i)=>'<div class="map-step"><small>'+esc(r.p.title)+'</small><strong>'+esc(r.o?.[1]||"هدف مشخص نشده")+'</strong><span>'+esc(r.p.tag)+'</span></div>'+(i<3?'<div class="map-arrow" aria-hidden="true">↓</div>':"")).join("")+'</div>';
+$("strategyMap").innerHTML='<div class="strategy-map-head"><strong>نقشه راهبردی پیشنهادی</strong><p>پیوند میان هدف‌ها را با داده‌های عملکرد بسنجید.</p></div><div class="map-theme">جهت‌گیری: '+esc(findName(themes,s.theme)||"تعیین نشده")+'</div><div class="map-chain">'+a.rs.map((r,i)=>'<div class="map-step"><small>'+esc(r.p.title)+'</small><strong>'+esc(r.o?.[1]||"هدف مشخص نشده")+'</strong><span>'+esc(r.p.tag)+'</span></div>'+(i<3?'<div class="map-arrow" aria-hidden="true">↓</div>':"")).join("")+'</div>';
 const td=v=>'<td>'+esc(v)+'</td>';
 $("scorecardRows").innerHTML=a.rs.map(r=>'<tr><th scope="row">'+esc(r.p.title)+'</th>'+td(r.o?.[1]||"—")+td(r.o?.[2]||"—")+td(r.base)+td(r.t.text+(r.z.horizon?" | "+(r.z.horizon==="1"?"یک ساله":"سه ساله"):""))+td(r.real===null?"ثبت نشده":r.real+"٪"+(r.t.number===null?"":" — "+(r.real>=r.t.number?"هدف محقق شده":"کمتر از هدف")))+td(r.z.owner||"—")+td(r.initiative)+'</tr>').join("");
-$("bscAudit").innerHTML='<h3>ممیزی طراحی و آمادگی اجرا</h3>'+(a.missing.length?'<ul>'+a.missing.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p>اجزای این تمرین تکمیل شده‌اند. برای تبدیل آن به BSC رسمی، هدف‌ها و پیوندهای علت‌ومعلولی باید با مدیران و شواهد سازمانی تأیید شوند.</p>')+
-'<p class="bsc-audit-foot">مقایسه آخرین مقدار با Target صرفاً بر مبنای اعداد واردشده توسط کاربر است. هیچ داده واقعی شرکت به‌صورت خودکار دریافت نشده است.</p>';
+$("bscAudit").innerHTML='<h3>بررسی آمادگی برای اجرا</h3>'+(a.missing.length?'<ul>'+a.missing.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p>اجزای این تمرین تکمیل‌شده‌اند. پیش از استفادهٔ رسمی، هدف‌ها و پیوند میان آن‌ها را با مدیران و بر پایهٔ شواهد سازمانی تأیید کنید.</p>')+
+'<p class="bsc-audit-foot">کاربرگ آخرین مقدار شاخص را با مقدار هدف مقایسه می‌کند. هر دو مقدار بر پایهٔ ورودی‌های شما هستند.</p>';
 }
 document.addEventListener("change",e=>{
 const t=e.target;
@@ -136,7 +136,7 @@ function htmlReport(){
 const a=audit(),td=v=>'<td>'+esc(v)+'</td>';
 const rows=a.rs.map(r=>'<tr><th>'+esc(r.p.title)+'</th>'+td(r.o?.[1]||"—")+td(r.o?.[2]||"—")+td(r.o?.[3]||"—")+td(r.base)+td(r.t.text)+td(r.z.horizon==="1"?"یک سال":r.z.horizon==="3"?"سه سال":"نامشخص")+td(r.real===null?"ثبت نشده":r.real+"٪")+td(r.z.owner||"—")+td(r.initiative)+'</tr>').join("");
 const map=a.rs.map((r,i)=>'<div class="item"><small>'+esc(r.p.title)+'</small><strong>'+esc(r.o?.[1]||"هدف تعیین نشده")+'</strong></div>'+(i===3?"":'<p style="text-align:center">↓</p>')).join("");
-return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش BSC به‌پرور</title><style>body{font:14px/1.9 Tahoma,Arial,sans-serif;margin:24px;color:#132e5f}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd7e8;padding:8px;text-align:right;vertical-align:top}th{background:#eaf0fb}.item{padding:8px 13px;border:1px solid #b5c6df;border-radius:9px;max-width:500px;margin:auto}.item small,.item strong{display:block}.note{border-right:4px solid #bd1828;padding:10px;background:#f1f4fa}@media print{tr,.item{break-inside:avoid}body{margin:10mm}}</style></head><body><h1>کارت امتیازی متوازن پیشنهادی به‌پرور</h1><p>جهت‌گیری: <b>'+esc(findName(themes,s.theme)||"تعیین نشده")+'</b> | منظرهای تکمیل‌شده: '+a.complete+' از ۴ | بازنگری: '+esc(s.review==="quarter"?"سه‌ماهه":s.review==="half"?"شش‌ماهه":"تعیین نشده")+'</p><h2>نقشه راهبردی پیشنهادی</h2>'+map+'<h2>جدول اهداف، شاخص‌ها، اهداف عددی و ابتکارها</h2><table><thead><tr><th>منظر</th><th>هدف</th><th>شاخص</th><th>تعریف سنجش</th><th>خط مبنا</th><th>Target پیشنهادی</th><th>افق</th><th>آخرین مقدار</th><th>متولی</th><th>ابتکار</th></tr></thead><tbody>'+rows+'</tbody></table><h2>موارد نیازمند بررسی</h2><ul>'+a.missing.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p class="note">این خروجی یک پیش‌نویس آموزشی است، نه کارت امتیازی مصوب شرکت. اهداف و اعداد باید با داده واقعی و تصمیم مدیران اعتبارسنجی شوند.</p><p>مبنای روش: balancedscorecard.org/bsc-basics-/</p></body></html>';
+return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش BSC به‌پرور</title><style>body{font:14px/1.9 Tahoma,Arial,sans-serif;margin:24px;color:#132e5f}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd7e8;padding:8px;text-align:right;vertical-align:top}th{background:#eaf0fb}.item{padding:8px 13px;border:1px solid #b5c6df;border-radius:9px;max-width:500px;margin:auto}.item small,.item strong{display:block}.note{border-right:4px solid #bd1828;padding:10px;background:#f1f4fa}@media print{tr,.item{break-inside:avoid}body{margin:10mm}}</style></head><body><h1>کارت امتیازی متوازن پیشنهادی به‌پرور</h1><p>جهت‌گیری: <b>'+esc(findName(themes,s.theme)||"تعیین نشده")+'</b> | منظرهای تکمیل‌شده: '+a.complete.toLocaleString('fa-IR')+' از ۴ | بازنگری: '+esc(s.review==="quarter"?"سه‌ماهه":s.review==="half"?"شش‌ماهه":"تعیین نشده")+'</p><h2>نقشه راهبردی پیشنهادی</h2>'+map+'<h2>جدول اهداف، شاخص‌ها، اهداف عددی و ابتکارها</h2><table><thead><tr><th>منظر</th><th>هدف</th><th>شاخص</th><th>تعریف سنجش</th><th>خط مبنا</th><th>مقدار هدف پیشنهادی</th><th>افق</th><th>آخرین مقدار</th><th>متولی</th><th>ابتکار</th></tr></thead><tbody>'+rows+'</tbody></table><h2>موارد نیازمند بررسی</h2><ul>'+a.missing.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p class="note">این پیش‌نویس برای تمرین است. پیش از استفادهٔ رسمی، هدف‌ها و اعداد را با داده‌های شرکت بررسی کنید و به تأیید مدیران برسانید.</p><p>مبنای روش: balancedscorecard.org/bsc-basics-/</p></body></html>';
 }
 $("download").addEventListener("click",()=>{const blob=new Blob(["\uFEFF"+htmlReport()],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Behparvar-BSC-Strategic-Report.html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);});
 $("print").addEventListener("click",()=>window.print());

@@ -15,3 +15,18 @@
 .connectors .connector{border-radius:12px;background:white}
 .connectors .connector header{border-inline-start:3px solid #ae233e;padding-inline-start:8px}
 .period-board button:focus-visible,.refcard button:focus-visible{outline:2px solid #0e609f;outline-offset:2px}
+
+@media (max-width: 520px) {
+  .content .actionline {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 10px;
+  }
+
+  .content .actionline > button {
+    grid-column: 2;
+    justify-self: start;
+    min-height: 44px;
+  }
+}

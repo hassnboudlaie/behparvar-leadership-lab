@@ -67,8 +67,9 @@ ready(()=>{
      const active=app.querySelector(".view.active");
      if(!active)return;
      const id=active.id;
-     const category=id==="welcome"?"welcome":id==="competencies"||id.startsWith("bp-c-")?"competencies":
+     const category=id==="welcome"?"welcome":
        id==="scenarios"||id==="bp-c-clinic-2"?"scenarios":
+       id==="competencies"||id.startsWith("bp-c-")?"competencies":
        id==="progress"?"progress":"course";
      document.querySelectorAll("#bpStudioNav [data-bp-nav]").forEach(link=>{
        const selected=link.dataset.bpNav===category;

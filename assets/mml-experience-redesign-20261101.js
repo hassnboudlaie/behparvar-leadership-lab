@@ -138,7 +138,7 @@
     section.append(heading,track,cards,panel);
     sessions.parentNode.insertBefore(section,sessions);
     var sessionHeading=sessions.querySelector(".mml-session-heading h2");
-    if(sessionHeading)sessionHeading.textContent="📚 شش جلسه یادگیری کاربردی";
+    if(sessionHeading)sessionHeading.textContent="فهرست جلسه‌ها";
   }
   function refreshSessionIcons(){
     document.querySelectorAll("#course .course-session[data-course-session]").forEach(function(card){

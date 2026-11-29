@@ -34,6 +34,15 @@ for(const file of pages){
    assert(fs.existsSync(require("node:path").join(root,asset)),file+" references missing file: "+asset);
  }
 }
+// The service worker must be able to open an unvisited Session 6 tool offline.
+const offlinePages=fs.readdirSync(root).filter(file=>/^session6-.*\.html$/.test(file));
+for(const file of offlinePages) {
+ assert(core.includes("./"+file),file+" missing from offline cache");
+ const references=[...read(file).matchAll(/<(?:script|link)\b[^>]*?(?:src|href)=["'](assets\/[^"']+)/g)];
+ for(const [,asset] of references) {
+   assert(core.includes("./"+asset),file+" needs the exact offline asset "+asset);
+ }
+}
 for(const file of [uiJs,pwa])new vm.Script(read(file),{filename:file});
 const style=read(uiCss);
 const base=read("assets/bp-life-standard-system-20261113.css");

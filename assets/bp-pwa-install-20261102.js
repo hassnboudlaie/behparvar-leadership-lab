@@ -12,15 +12,15 @@ function platform(){
 }
 function message(){
  const p=platform();
- if(p==="ios")return "در Safari روی «اشتراک‌گذاری» بزنید و «افزودن به صفحه اصلی» را انتخاب کنید. در برخی نسخه‌ها مسیر «More» لازم است. نصب مستقیم با دکمهٔ وب در iPhone فعال نیست.";
- if(p==="android")return "در منوی مرورگر (سه‌نقطه)، «نصب برنامه» یا «افزودن به صفحه اصلی» را انتخاب کنید. در Chrome و برخی مرورگرهای اندروید، پیشنهاد نصب ممکن است به‌صورت پنجره خودکار ظاهر شود.";
- return "در Chrome یا Edge گزینه نصب در نوار نشانی یا منوی مرورگر نمایش داده می‌شود. اگر گزینه نصب در دسترس نیست، می‌توانید از همین نسخه وب استفاده کنید.";
+ if(p==="ios")return "در Safari، منوی «اشتراک‌گذاری» را باز کنید و «افزودن به صفحهٔ اصلی» را بزنید. اگر گزینه را نمی‌بینید، «بیشتر» را بزنید.";
+ if(p==="android")return "منوی سه‌نقطهٔ مرورگر را باز کنید و «نصب برنامه» یا «افزودن به صفحهٔ اصلی» را بزنید.";
+ return "در Chrome یا Edge، گزینهٔ نصب را در نوار نشانی یا منوی مرورگر پیدا کنید.";
 }
 function sync(){
  const btn=el("bp-install-action"),help=el("bp-install-help");if(!btn||!help)return;
  if(standalone()){btn.hidden=true;help.hidden=true;return}
  btn.hidden=false;
- btn.textContent=deferred?"📲 نصب اپلیکیشن به‌پرور":"📲 نصب روی گوشی یا رایانه";
+ btn.textContent=deferred?"نصب برنامهٔ به‌پرور":"نصب روی گوشی یا رایانه";
 }
 function openGuide(){const help=el("bp-install-help");if(!help)return;help.textContent=message();help.hidden=false;}
 async function requestInstall(){
@@ -31,7 +31,7 @@ async function requestInstall(){
   await ev.prompt();
   const result=await ev.userChoice;
   if(result&&result.outcome==="accepted"){
-    const help=el("bp-install-help");if(help){help.textContent="درخواست نصب پذیرفته شد. تکمیل نصب را در دستگاه بررسی کنید.";help.hidden=false}
+    const help=el("bp-install-help");if(help){help.textContent="درخواست نصب تأیید شد. برنامهٔ به‌پرور را در فهرست برنامه‌های دستگاه پیدا کنید.";help.hidden=false}
   }else openGuide();
  }catch(e){openGuide()}
  sync();

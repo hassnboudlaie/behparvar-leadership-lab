@@ -41,16 +41,19 @@ function sessionCards(){
   // Course cards, session introductions and reader use one canonical topic name.
   var library=window.MMLLessonLibrary;
   var subtitle=card.querySelector("small");
-  if(library&&library.DATA&&library.DATA[n-1]&&subtitle)subtitle.textContent=SHORT[n-1];
+  if(n<4&&library&&library.DATA&&library.DATA[n-1]&&subtitle)subtitle.textContent=SHORT[n-1];
   var count=progressBySession(n,role,st),rate=Math.round(count*100/7);
   card.classList.add("mml-course-tile");
-  card.setAttribute("aria-label","جلسه "+WORDS[n-1]+"؛ "+count+" از ۷ بخش به‌صورت دستی مرور شده");
+  const title=card.querySelector("strong").textContent;
+  const topic=subtitle?.textContent;
+  const reviewCount=count.toLocaleString("fa-IR")+" از ۷ بخش مرورشده";
+  card.setAttribute("aria-label",[title,topic,count?reviewCount:""].filter(Boolean).join("، "));
   var icon=card.querySelector(".mml-course-tile-icon");
   if(!icon){icon=document.createElement("span");icon.className="mml-course-tile-icon";icon.setAttribute("aria-hidden","true");icon.textContent=ICONS[n-1];card.insertBefore(icon,card.firstChild)}
   var prog=card.querySelector(".mml-course-progress");
   if(!count){if(prog)prog.remove();return;}
   if(!prog){prog=document.createElement("div");prog.className="mml-course-progress";card.appendChild(prog)}
-  prog.innerHTML='<span class="mml-course-progress-caption">'+count+" از ۷ بخش مرورشده"+'</span><span class="mml-course-progress-track" aria-hidden="true"><i style="width:'+rate+'%"></i></span>';
+  prog.innerHTML='<span class="mml-course-progress-caption">'+reviewCount+'</span><span class="mml-course-progress-track" aria-hidden="true"><i style="width:'+rate+'%"></i></span>';
  });
 
 }

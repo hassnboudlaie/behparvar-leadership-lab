@@ -10,6 +10,7 @@ body[data-bp-brand] {
 body.bp-app-premium #app #welcome .bp-welcome-hero {
   display: grid !important;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  height: auto !important;
   min-height: 0 !important;
   padding: 0 !important;
   overflow: hidden;
@@ -54,35 +55,45 @@ body.bp-app-premium #app #welcome #bp-welcome-title {
 }
 body.bp-app-premium #app #welcome .bp-welcome-grid {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-  gap: 0 !important;
-  margin-block: 20px;
-  border-block: 1px solid var(--bp-reading-line);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-block: 16px;
 }
 body.bp-app-premium #app #welcome .bp-welcome-grid .bp-welcome-tile:nth-child(n) {
-  display: flex !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-column: auto !important;
   grid-row: auto !important;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-items: start;
+  text-align: start;
+  gap: 2px 10px;
   min-height: 58px !important;
   padding: 10px 14px !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--bp-reading-line) !important;
-  border-radius: 0 !important;
+  border: 1px solid var(--bp-reading-line) !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
-  background: transparent !important;
+  background: #fff !important;
   color: var(--bp-reading-ink) !important;
   transform: none !important;
 }
 body.bp-app-premium #app #welcome .bp-welcome-grid .bp-welcome-tile:hover {background: #eaf1fb !important}
 #app #welcome .bp-welcome-tile::after {
   content: "‹";
-  order: 2;
-  margin-inline-start: auto;
+  grid-column: 2;
+  grid-row: 1 / span 2;
   font-size: 24px;
   line-height: 1;
+}
+body.bp-app-premium #app #welcome .bp-welcome-grid .bp-welcome-tile > strong {
+  grid-column: 1 !important;
+  grid-row: 1;
+  align-self: center;
+}
+body.bp-app-premium #app #welcome .bp-welcome-grid .bp-welcome-tile > small {
+  grid-column: 1 !important;
+  grid-row: 2;
+  align-self: start;
 }
 #app #welcome .bp-welcome-tile small {color: var(--bp-reading-subtle)}
 body[data-bp-brand] #app #welcome #bp-install-action {
@@ -182,6 +193,26 @@ body[data-bp-brand="session4-communication-journey"] #landing .note {
 #learning .role-notes li {background: #f0f5fe}
 #learning .role-notes li:nth-child(2) {background: #fff1f3}
 #learning .dialogue li:nth-child(even) {background: #fff1f3;color: #662136}
+
+@media (max-width: 700px) {
+  body.bp-app-premium #app .bp-studio-nav .bp-studio-link {
+    font-size: clamp(11px, 2.8vw, 13px) !important;
+    padding-inline: 2px;
+  }
+  body.bp-app-premium #app .bp-studio-nav .bp-studio-link span {
+    white-space: nowrap;
+  }
+  body.bp-app-premium #app #course .course-session.mml-course-tile {
+    min-height: 92px !important;
+    align-items: center;
+  }
+  body.bp-app-premium #app #course .mml-course-tile-icon.bp-course-emoji {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    font-size: 22px !important;
+  }
+}
 
 @media (max-width: 620px) {
   body.bp-app-premium #app #welcome .bp-welcome-hero {grid-template-columns: minmax(0,1fr)}

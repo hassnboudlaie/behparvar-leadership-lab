@@ -12,11 +12,12 @@ function element(id) {
   return nodes.get(id);
 }
 const storage = new Map();
+let confirmReset = false;
 function load() {
   const sandbox = {
-    window: {scrollTo() {}},
+    window: {scrollTo() {}, confirm: () => confirmReset},
     document: {getElementById: element},
-    localStorage: {getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)},
+    localStorage: {getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key)},
     FormData: class { constructor(values) { this.values = values; } getAll() { return this.values; } }
   };
   for (const file of ['strategy', 'path']) {
@@ -84,3 +85,17 @@ for (const [direction, metric, target] of [['growth','0','73'],['survival','1','
   assert.match(markup(), direction === 'growth' ? /افزایش سهم محموله‌های.*از ۶۰٪ به ۸۵٪ تا پایان فصل/ : /کاهش میانگین فاصلهٔ تحویل.*از ۵ به ۴ روز تا پایان فصل/);
 }
 console.log('Parallel workshop paths, resume, and report passed for growth and cash-flow scenarios.');
+storage.set('other-workshop', 'keep this');
+const reset = () => element('reset-workshop').listeners.click();
+assert.equal(element('reset-workshop').hidden, false);
+reset();
+assert.match(markup(), /جمع‌بندی راهبرد و OKR/);
+confirmReset = true;
+reset();
+assert.match(markup(), /موقعیت راهبردی به‌پرور/);
+assert.doesNotMatch(markup(), /\bchecked\b/);
+assert.equal(element('step-progress').value, 0);
+assert.deepEqual([...storage.keys()], ['other-workshop']);
+load();
+assert.match(markup(), /موقعیت راهبردی به‌پرور/);
+assert.equal(element('reset-workshop').hidden, true);

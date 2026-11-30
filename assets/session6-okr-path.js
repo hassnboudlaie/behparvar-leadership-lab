@@ -7,6 +7,7 @@
  const byId=id=>document.getElementById(id);
  const stage=byId('stage'), review=byId('review');
  const mapButton=byId('path-map');
+ const resetButton=byId('reset-workshop');
  const departmentIcons={finance:'◈',people:'♧',it:'⌘',factory:'⚙',sales:'↗',supply:'▦',quality:'✓',logistics:'⇢'};
  const option=(value,label,detail='')=>({value,label,detail});
  const step=(id,title,definition,example,question,options,extra={})=>({id,title,definition,example,question,options,...extra});
@@ -168,6 +169,18 @@
   save();
   render(true);
  }
+ function resetWorkshop(){
+  if(!window.confirm('همهٔ انتخاب‌ها و پیشرفت کارگاه OKR در این مرورگر پاک شوند؟')) return;
+  try{
+   localStorage.removeItem(storageKey);
+  }catch{
+   byId('storage-status').textContent='مرورگر اجازهٔ پاک‌کردن پاسخ‌های ذخیره‌شده را نداد.';
+   return;
+  }
+  state={answers:{},active:'scenario'};
+  render(true);
+  byId('storage-status').textContent='انتخاب‌های کارگاه پاک شد. دوباره از گام اول شروع کنید.';
+ }
  function canOpen(item,steps){
   const preceding=steps.slice(0,steps.indexOf(item));
   return preceding.every(prior=>item.department&&prior.department&&prior.department!==item.department||valid(prior));
@@ -213,6 +226,7 @@
   progress.max=steps.length;progress.value=answered;
   review.hidden=!complete||(!item&&!onMap);
   mapButton.hidden=onMap;
+  resetButton.hidden=!Object.keys(state.answers).length;
   if(onMap) renderMap(steps);
   else if(item) renderStep(item,steps,index);
   else renderSummary(steps);
@@ -274,5 +288,6 @@
  });
  review.addEventListener('click',()=>go('summary'));
  mapButton.addEventListener('click',()=>go('map'));
+ resetButton.addEventListener('click',resetWorkshop);
  render();
 })();

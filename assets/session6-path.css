@@ -3,6 +3,11 @@
 body{margin:0;background:#f3f6fa;color:#162844;font:clamp(17px,2.2vw,20px)/1.8 Vazirmatn,Tahoma,sans-serif}
 main{width:min(100% - 32px,860px);margin:auto;padding:22px 0 60px}
 header{margin-block:22px}
+.workshop-handout{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;padding:14px 16px;background:#fff;border:1px solid #cbd9e8;border-inline-start:4px solid #a32943;border-radius:10px}
+.workshop-handout h2{font-size:1em;margin:0}
+.workshop-handout p{font-size:.87em;color:#344a64;margin:2px 0 0}
+.workshop-handout a{display:inline-flex;align-items:center;min-height:44px;padding:4px 13px;border:1px solid #bcd2e9;border-radius:8px;background:#edf4ff;font-size:.87em;font-weight:700;text-underline-offset:3px}
+.workshop-handout a:focus-visible{outline:2px solid #174a87;outline-offset:3px}
 h1{font-size:clamp(28px,5vw,44px);line-height:1.35;margin:6px 0 14px}
 h2{font-size:clamp(21px,3vw,27px);line-height:1.5;margin:0 0 10px}
 p{margin:0 0 12px}

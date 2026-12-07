@@ -1,0 +1,521 @@
+"use strict";
+
+const phases = [
+  ["تعریف پروژه", "مدیرعامل و منابع انسانی", "دامنه، مسئله پرداخت و جهت‌گیری کسب‌وکار", [
+    ["scope","دامنه و گروه‌های مشمول"],["problem","مسئله اولویت‌دار پرداخت"],["priority","اولویت دوره، از رشد تا تداوم عملیات"],["strategy","مبنای رقابت شرکت"],["economics","اقتصاد عملیات، فروش و نقش‌های حیاتی"],["budget","سقف بودجه و معیار موفقیت"]
+  ]],
+  ["داده و وضع موجود", "منابع انسانی و مالی", "دریافت داده، کنترل مغایرت و خط مبنای هزینه", [
+    ["requests","داده‌های در اولویت دریافت"],["scopeData","دوره و دامنه بررسی"],["quality","مغایرت‌های نیازمند پیگیری"],["financeCheck","موارد بررسی در تطبیق مالی"],["findings","یافته‌های اولیه وضع موجود"]
+  ]],
+  ["سیاست پرداخت", "مدیرعامل و منابع انسانی", "فلسفه پرداخت و بازار مرجع", [
+    ["market","بازار مرجع به تفکیک خانواده شغلی"],["position","جایگاه مطلوب پرداخت نسبت به بازار"],["build","توسعه داخلی یا جذب بیرونی نقش‌های کلیدی"],["equity","اولویت اصلاح اختلاف‌ها و سیاست استثناها"],["review","دوره بازبینی حقوق و پاداش"]
+  ]],
+  ["ارزش‌گذاری و حقوق ثابت", "منابع انسانی و مدیران واحدها", "مشاغل مرجع، گرید و بازه‌های حقوق", [
+    ["method","روش ارزش‌گذاری و وضعیت طرح طبقه‌بندی"],["progression","قواعد جذب، ارتقا و حرکت در بازه"]
+  ]],
+  ["پاداش و مزایا", "منابع انسانی، مالی و مدیران واحدها", "قواعد پاداش، فوق‌العاده و مزایا", [
+    ["allowances","ضوابط فوق‌العاده شرایط کار"],["benefits","سبد مزایا، شرایط برخورداری و هزینه"],["rewards","اولویت بهزیستی، مسیر رشد و قدردانی"]
+  ]],
+  ["شبیه‌سازی و پایلوت", "مالی، حقوق‌ودستمزد و مدیرعامل", "مقایسه هزینه، محاسبه موازی و طرح گذار", [
+    ["pilot","نتیجه محاسبه موازی و مغایرت‌ها"],["transition","زمان، گروه‌های مشمول و برنامه گذار"],["choice","سناریوی منتخب و مرجع تصویب"]
+  ]],
+  ["استقرار و پایش", "منابع انسانی و مالی", "ابلاغ، پایش ۳۰ و ۹۰ روزه و بازبینی", [
+    ["comms","برنامه ابلاغ، راهنمای مدیران و مسیر اعتراض"],["metrics","شاخص، خط مبنا، هدف و مالک شاخص"],["followup","برنامه پایش ۳۰ و ۹۰ روزه"]
+  ]]
+];
+
+const intake = [
+  ["strategy","راهبرد و مدل کسب‌وکار","مدیرعامل و مدیران واحدها","مبنای رقابت، اقتصاد کسب‌وکار، اولویت و نقش‌های کلیدی","سیاست پرداخت"],
+  ["finance","بودجه و هزینه نیروی انسانی","مالی","بودجه، سقف اصلاح حقوق و گزارش ماهانه هزینه","خط مبنا و شبیه‌سازی"],
+  ["jobs","چارت و فهرست مشاغل","منابع انسانی","کد و عنوان، خانواده شغلی، گرید فعلی و شرح نقش","ارزش‌گذاری و تحلیل واحدها"],
+  ["people","فهرست بی‌نام کارکنان","منابع انسانی","شناسه ثابت، کد شغل، واحد، قرارداد و تاریخ ورود و خروج","اتصال شغل به پرداخت"],
+  ["pay","ریز پرداخت ۱۲ ماه","مالی و حقوق‌ودستمزد","اجزای پرداخت و هزینه کارفرما به تفکیک فرد و ماه","خط مبنا و شبیه‌سازی"],
+  ["rules","ضوابط فعلی پرداخت","منابع انسانی و مالی","افزایش، ارتقا، کارانه، پورسانت و استثناها","طراحی حقوق و پاداش"],
+  ["benefits","مزایا و فوق‌العاده‌ها","منابع انسانی","گروه مشمول، هزینه و شرایط برخورداری","طراحی مزایا"],
+  ["evaluation","شواهد ارزش‌گذاری","مدیران واحدها","دانش و مهارت، پیچیدگی، دامنه اختیار و مسئولیت","گرید شغلی"],
+  ["performance","عملکرد و پاداش گذشته","مدیران واحدها و مالی","شاخص، هدف، نتیجه، فرمول و مبلغ پرداختی","آزمون فرمول پاداش"],
+  ["market","جذب، خروج و بازار حقوق","منابع انسانی","دشواری جذب، دلایل خروج، تاریخ و مرجع داده بازار","بازه حقوق"],
+  ["experience","رشد، بهزیستی و قدردانی","منابع انسانی","مسیر پیشرفت، برنامه‌ها و بازخورد کارکنان","سبد جبران خدمت"],
+  ["constraints","قیود اجرایی و قراردادی","منابع انسانی و مالی","مستندات طبقه‌بندی، مصوبات و محدودیت سیستم","پایلوت و استقرار"]
+];
+
+const schemas = {
+  jobs: ["job_id","title","family","grade"],
+  people: ["employee_id","job_id","unit","contract","start_month","end_month"],
+  pay: ["employee_id","month","base","fixed","shift","overtime","incentive","benefits","employer_cost"]
+};
+const labels = {jobs:"مشاغل",people:"کارکنان بی‌نام",pay:"ریز پرداخت"};
+const fa = new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2});
+const n = value => fa.format(value);
+const money = value => n(value)+" تومان";
+const esc = value => String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const byId = id => document.getElementById(id);
+const stateKey = "behparvar-pay-design-v1";
+const fresh = () => ({notes:{},choices:{},intake:{},done:{},grades:[],jobGrades:{},incentives:[],scenarios:[]});
+let state = fresh();
+try { state = {...state,...JSON.parse(localStorage.getItem(stateKey)||"{}")}; } catch {}
+let data = {};
+let fileInfo = {};
+let origin = "";
+let approved = false;
+let reconciliation = "";
+let issueByFile = {};
+let page = -1;
+let toastTimer;
+function notify(message) {
+  byId("toast").textContent=message;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>byId("toast").textContent="",4500);
+}
+function save(message="ذخیره شد.") {
+  try { localStorage.setItem(stateKey,JSON.stringify(state)); notify(message); }
+  catch { notify("ذخیره در مرورگر در دسترس نیست. اطلاعات این نشست را می‌توانید خروجی بگیرید."); }
+}
+function download(name, content, type="text/plain;charset=utf-8") {
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const link=document.createElement("a");
+  link.href=url; link.download=name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function parseCsv(input) {
+  const source=input.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");
+  const separator=source.split("\n",1)[0].includes(";")?";":",";
+  const rows=[]; let row=[], value="", quoted=false;
+  for(let i=0;i<source.length;i++) {
+    const char=source[i];
+    if(char==='"') {
+      if(quoted && source[i+1]==='"') {value+='"'; i++;}
+      else if(value==="" || quoted) quoted=!quoted;
+      else throw Error("ساختار نقل‌قول در فایل صحیح نیست.");
+    } else if(!quoted && (char===separator || char==="\n")) {
+      row.push(value.trim()); value="";
+      if(char==="\n") {if(row.some(Boolean)) rows.push(row); row=[];}
+    } else value+=char;
+  }
+  if(quoted) throw Error("نقل‌قول باز در فایل وجود دارد.");
+  row.push(value.trim()); if(row.some(Boolean)) rows.push(row);
+  return rows;
+}
+function validMonth(value) {return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);}
+function monthIndex(value) {const [year,month]=value.split("-").map(Number);return year*12+month;}
+function readRows(kind, source) {
+  const [head,...rows]=parseCsv(source);
+  const keys=schemas[kind];
+  if(!head || head.join()!==keys.join() || !rows.length) throw Error("ستون‌ها یا ترتیب آن‌ها با قالب مطابقت ندارد، یا فایل فاقد داده است.");
+  const found=new Set();
+  return rows.map((row,index)=>{
+    const bad=message=>{throw Error("ردیف "+n(index+2)+"، "+message);};
+    if(row.length!==keys.length) bad("تعداد ستون‌ها نادرست است.");
+    const obj=Object.fromEntries(keys.map((key,i)=>[key,row[i]]));
+    const id=kind==="jobs"?obj.job_id:obj.employee_id;
+    const unique=kind==="pay"?id+"|"+obj.month:id;
+    if(!/^[a-zA-Z0-9_-]{1,32}$/.test(id)) bad("شناسه باید بی‌نام و شامل حروف انگلیسی یا رقم باشد.");
+    if(found.has(unique)) bad("کلید تکراری است.");
+    found.add(unique);
+    if(kind==="jobs" && (!obj.title || !obj.family)) bad("عنوان و خانواده شغلی الزامی‌اند.");
+    if(kind==="people" && (!obj.job_id || !obj.unit || !obj.contract || !validMonth(obj.start_month) || (obj.end_month && (!validMonth(obj.end_month) || obj.end_month<obj.start_month)))) bad("کد شغل، واحد، قرارداد و بازه اشتغال را بررسی کنید.");
+    if(kind==="pay") {
+      if(!validMonth(obj.month)) bad("دوره باید به‌صورت YYYY-MM باشد.");
+      for(const field of keys.slice(2)) {
+        if(!/^\d+(\.\d{1,2})?$/.test(obj[field])) bad("مبلغ «"+field+"» باید عدد غیرمنفی باشد.");
+        obj[field]=Number(obj[field]);
+        if(!Number.isFinite(obj[field]) || obj[field]>1e12) bad("مبلغ خارج از دامنه قابل پردازش است.");
+      }
+    }
+    return obj;
+  });
+}
+function analysis() {
+  const jobs=new Map((data.jobs||[]).map(row=>[row.job_id,row]));
+  const people=new Map((data.people||[]).map(row=>[row.employee_id,row]));
+  const rows=data.pay||[];
+  const months=[...new Set(rows.map(row=>row.month))].sort();
+  const problems=[];
+  for(const [kind,name] of Object.entries(labels)) if(!data[kind]) problems.push("فایل "+name+" دریافت نشده است.");
+  if(data.jobs && data.people) {
+    const orphan=[...people.values()].filter(row=>!jobs.has(row.job_id)).length;
+    if(orphan) problems.push(n(orphan)+" نفر به کد شغل معتبر متصل نیستند.");
+  }
+  if(data.people && data.pay) {
+    const orphan=rows.filter(row=>!people.has(row.employee_id)).length;
+    if(orphan) problems.push(n(orphan)+" ردیف پرداخت شناسه کارمند معتبر ندارد.");
+    const paid=new Set(rows.map(row=>row.employee_id+"|"+row.month));
+    const active=(person,month)=>person && month>=person.start_month && (!person.end_month||month<=person.end_month);
+    const missing=[...people.values()].reduce((sum,person)=>sum+months.filter(month=>active(person,month)&&!paid.has(person.employee_id+"|"+month)).length,0);
+    const outside=rows.filter(row=>people.has(row.employee_id)&&!active(people.get(row.employee_id),row.month)).length;
+    if(missing) problems.push(n(missing)+" ردیف فرد‌ـ‌ماه در بازه اشتغال ثبت نشده است.");
+    if(outside) problems.push(n(outside)+" ردیف پرداخت خارج از دوره اشتغال است. تسویه یا تاریخ اشتغال را بررسی کنید.");
+  }
+  if(data.pay && months.length<12) problems.push("دوره پرداخت کمتر از ۱۲ ماه است.");
+  if(months.length && monthIndex(months.at(-1))-monthIndex(months[0])+1!==months.length) problems.push("بین ماه‌های گزارش فاصله وجود دارد.");
+  const total=rows.reduce((sum,row)=>sum+row.employer_cost,0);
+  const grouped=new Map();
+  for(const row of rows) {
+    const person=people.get(row.employee_id);
+    const job=jobs.get(person?.job_id);
+    const key=(person?.unit||"واحد نامشخص")+" · "+(job?.family||"خانواده نامشخص");
+    const result=grouped.get(key)||{people:new Set(),base:0,fixed:0,shift:0,overtime:0,incentive:0,benefits:0,cost:0};
+    result.people.add(row.employee_id);
+    for(const field of ["base","fixed","shift","overtime","incentive","benefits"]) result[field]+=row[field];
+    result.cost+=row.employer_cost;
+    grouped.set(key,result);
+  }
+  return {jobs,people,rows,months,total,problems,grouped};
+}
+function example() {
+  const jobs="job_id,title,family,grade\nJ1,سرپرست تولید,تولید,G2\nJ2,کارشناس فروش,فروش,G1\nJ3,سرپرست مالی,مالی,G2";
+  const people="employee_id,job_id,unit,contract,start_month,end_month\nE1,J1,تولید,تمام‌وقت,1404-01,\nE2,J2,فروش,تمام‌وقت,1404-01,\nE3,J3,مالی,تمام‌وقت,1404-01,";
+  const payroll=[schemas.pay.join(",")];
+  for(let month=1;month<=12;month++) {
+    const date="1404-"+String(month).padStart(2,"0");
+    payroll.push("E1,"+date+",36000000,4500000,4500000,3000000,1200000,1500000,57500000");
+    payroll.push("E2,"+date+",28000000,2500000,0,500000,"+(4500000+month*150000)+",1500000,"+(41600000+month*150000));
+    payroll.push("E3,"+date+",36500000,4800000,0,1300000,800000,1500000,48900000");
+  }
+  return {jobs,people,pay:payroll.join("\n")};
+}
+const button=(action,label,cls="secondary")=>'<button type="button" class="'+cls+'" data-action="'+action+'">'+label+'</button>';
+const heading=(title,body,extra="")=>'<section class="hero"><h1>'+title+'</h1><p>'+body+'</p>'+extra+'</section>';
+const panel=(title,body)=>'<section class="panel"><h2>'+title+'</h2>'+body+'</section>';
+function table(head,rows) {
+  if(!rows.length) return '<p class="muted">هنوز داده‌ای برای نمایش وجود ندارد.</p>';
+  return '<div class="table-wrap"><table><thead><tr>'+head.map(item=>'<th scope="col">'+item+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(item=>'<td>'+item+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+}
+const field=(key,label,value="",type="text",attributes="")=>'<div><label for="'+key+'">'+label+'</label><input id="'+key+'" name="'+key+'" type="'+type+'" value="'+esc(value)+'" '+attributes+'></div>';
+const numeric=(key,label,value="",extra="")=>field(key,label,value,"number",'min="0" step="any" required '+extra);
+const paragraph=(key,label,value)=>'<div><label for="'+key+'">'+label+'</label><textarea id="'+key+'" name="'+key+'">'+esc(value)+'</textarea></div>';
+const form=(name,body,action="ذخیره")=>'<form data-form="'+name+'"><div class="fields">'+body+'</div><div class="actions"><button class="primary">'+action+'</button></div></form>';
+const decisionChoices = {
+  scope: {
+    options: ["واحدهای تولیدی","نگهداری، تعمیرات و فنی","کنترل کیفیت و ایمنی","فروش و بازرگانی","انبار و لجستیک","واحدهای ستادی","کارکنان شیفتی","سرپرستان و مدیران","کارکنان قراردادی یا پیمانکاری"],
+    hint: "نام شرکت، سایت، واحد، گروه‌های داخل یا خارج از دامنه و مرجع تصویب را بنویسید."
+  },
+  problem: {
+    options: ["اختلاف حقوق مشاغل هم‌ارزش","فشردگی حقوق بین رده‌ها","دشواری جذب نیروی متخصص","خروج نقش‌های کلیدی","ابهام در کارانه یا پورسانت","افزایش‌های موردی یا ناهماهنگ","اختلاف در مزایا یا فوق‌العاده‌ها","فشار هزینه نیروی انسانی"],
+    hint: "برای مسئله اصلی یک شاهد بنویسید. گروه درگیر، دوره مشاهده و پیامد آن را مشخص کنید."
+  },
+  priority: {
+    options: ["رشد فروش یا سهم بازار","گسترش ظرفیت تولید","حفظ نقدینگی","کنترل هزینه‌ها","تداوم عملیات","نگهداشت نیروهای کلیدی"],
+    hint: "اگر چند اولویت را انتخاب کردید، مشخص کنید در این دوره کدام مقدم است."
+  },
+  strategy: {
+    options: ["رهبری هزینه","تمایز در کیفیت محصول","تحویل قابل‌اتکا","خدمت و پاسخ‌گویی به مشتری","تمایز در تنوع یا نوآوری","تمرکز بر یک بازار یا گروه مشتری خاص"],
+    hint: "بنویسید مشتری به چه دلیل به‌پرور را انتخاب می‌کند و شاهد شما چیست."
+  },
+  economics: {
+    options: ["توقف تولید یا خرابی تجهیزات","ضایعات و دوباره‌کاری","کیفیت محصول","تأخیر در تحویل","حاشیه سود و تخفیف فروش","وصول مطالبات","نوبت‌کاری یا فصل‌های پرتراکم","دشواری جایگزینی یک نقش کلیدی"],
+    hint: "اثر هر عامل بر عملیات یا فروش و نقش‌هایی را که بر آن اثر دارند ثبت کنید."
+  },
+  budget: {
+    options: ["سقف بودجه مصوب است","بودجه در دست بررسی است","اصلاح مرحله‌ای مدنظر است","معیار موفقیت، کاهش شکاف حقوق","معیار موفقیت، بهبود جذب یا نگهداشت","معیار موفقیت، کنترل انحراف بودجه","معیار موفقیت، کاهش خطای پرداخت"],
+    hint: "سقف یا دامنه بودجه، مسئول تصمیم، موعد تصویب و رقم هدف را در صورت دسترسی بنویسید."
+  },
+  requests: {
+    options: ["چارت و فهرست مشاغل","فهرست کارکنان بی‌نام","ریز پرداخت و جمع هزینه کارفرما","ضوابط افزایش، ارتقا و پرداخت","مزایا و فوق‌العاده‌ها","داده عملکرد، کارانه و پورسانت","داده جذب، خروج و بازار حقوق"],
+    hint: "مسئول تحویل، موعد و فایل یا گزارشی را که هنوز دریافت نشده ثبت کنید."
+  },
+  scopeData: {
+    options: ["بررسی ۱۲ ماه کامل","بررسی ۲۴ ماه به‌علت نوسان فصلی","پوشش کارکنان خارج‌شده","پوشش واحدها و محل‌های کار مشمول","پوشش شیفت‌ها و انواع قرارداد مشمول"],
+    hint: "دوره نهایی، واحدهای مشمول و موارد استثنا را مشخص کنید."
+  },
+  quality: {
+    options: ["شناسه فرد یا کد شغل نامعتبر","ردیف تکراری فرد و ماه","ماه یا کارکرد ناقص","اختلاف تاریخ ورود یا خروج","واحد پول یا قالب نامعتبر","تفکیک ناقص اجزای پرداخت","مدرک یا داده تأییدنشده"],
+    hint: "نام فایل، ماه، مورد نیازمند اصلاح و مسئول پیگیری را بنویسید."
+  },
+  financeCheck: {
+    options: ["جمع هزینه کارفرما","اختلاف جمع به تفکیک ماه","معوقه یا پرداخت اصلاحی","تسویه کارکنان خارج‌شده","پرداخت‌های موردی","تفاوت اقلام مشمول هزینه"],
+    hint: "منبع گزارش مالی و علت اختلاف را در صورت وجود ثبت کنید. مبلغ تطبیق را در بخش کنترل کیفیت وارد کنید."
+  },
+  findings: {
+    options: ["شکاف در حقوق پایه","اثر شیفت یا اضافه‌کاری","اختلاف کارانه، پاداش یا پورسانت","تفاوت مزایا یا فوق‌العاده‌ها","اختلاف نیازمند بررسی ارزش شغل","شکاف داده برای مقایسه بازار","مورد نیازمند بررسی بیشتر"],
+    hint: "یافته اصلی، شاهد، گروه درگیر و اثر احتمالی آن را برای فاز سیاست پرداخت بنویسید."
+  }
+};
+const choiceName = key => "choice-"+key;
+function decisionInput(index,key,label) {
+  const note=state.notes[index]?.[key]||"";
+  const config=decisionChoices[key];
+  if(!config) return paragraph(key,label,note);
+  const selected=state.choices[index]?.[key]||[];
+  const items=[...config.options,"سایر موارد"].map(option=>
+    '<label class="choice-option"><input type="checkbox" name="'+choiceName(key)+'" value="'+esc(option)+'"'+
+    (selected.includes(option)?' checked':'')+'><span>'+esc(option)+'</span></label>').join("");
+  return '<fieldset class="decision-group"><legend>'+esc(label)+'</legend><div class="decision-options">'+items+'</div>'+
+    '<label for="'+key+'">توضیحات تکمیلی <span class="muted">(اختیاری)</span></label>'+
+    '<textarea id="'+key+'" name="'+key+'" placeholder="'+esc(config.hint)+'">'+esc(note)+'</textarea></fieldset>';
+}
+function decisionForm(index) {
+  const fields=phases[index][3];
+  const body=(index===0||index===1?'<p class="decision-intro muted">می‌توانید چند گزینه انتخاب کنید و جزئیات را در کادر زیر همان پرسش بنویسید.</p>':'')+
+    fields.map(([key,label])=>decisionInput(index,key,label)).join("");
+  return form("notes",body,index===0||index===1?"ذخیره انتخاب‌ها و توضیحات":"ذخیره");
+}
+function decisionReportLines(index) {
+  return phases[index][3].flatMap(([key,label])=>{
+    const options=state.choices[index]?.[key]||[];
+    const note=state.notes[index]?.[key];
+    return [
+      ...(options.length?[label+"، گزینه‌های انتخاب‌شده: "+options.join("، ")]:[]),
+      ...(note?[label+"، توضیحات: "+note]:[])
+    ];
+  });
+}
+function summary(a) {
+  if(!a.rows.length) return '<p class="muted">پس از ورود فایل ریز پرداخت، هزینه و اجزای پرداخت اینجا نمایش داده می‌شوند.</p>';
+  return '<div class="grid">'+[
+    ["کارکنان در فایل",n(a.people.size)],["ماه‌های پرداخت",n(a.months.length)],["هزینه کارفرما در دوره",money(a.total)]
+  ].map(([label,value])=>'<div class="metric"><small>'+label+'</small><strong>'+value+'</strong></div>').join("")+'</div>';
+}
+function home(a) {
+  const done=phases.filter((_,index)=>isDone(index)).length;
+  return heading("طراحی نظام جامع پرداخت به‌پرور","از صورت‌مسئله کسب‌وکار تا گرید شغلی، بازه حقوق و شبیه‌سازی هزینه. وضعیت هر فاز و داده موردنیاز آن را در یک مسیر دنبال کنید.",
+    '<div class="actions">'+button("nav:0","شروع طراحی","primary")+button("demo","مشاهده با دادهٔ نمونه","quiet")+"</div>")+
+    summary(a)+panel("پیشرفت پروژه",'<p>'+n(done)+' از '+n(phases.length)+' فاز تأیید شده است.</p><progress value="'+done+'" max="7" aria-label="پیشرفت پروژه"></progress>')+
+    '<div class="grid">'+phases.map(([title,owner,output],i)=>'<section class="panel phase-card"><small>'+n(i+1)+' · '+esc(owner)+'</small><h2>'+title+'</h2><p>'+output+'</p><div class="actions">'+button("nav:"+i,"باز کردن فاز")+'</div></section>').join("")+'</div>';
+}
+function isDone(index) {return index===1?approved:Boolean(state.done[index])&&(index===0||approved);}
+function approval(index) {
+  return panel("تأیید خروجی فاز",'<p class="muted">پس از مرور خروجی با مسئول فاز، تصمیم و مبنای آن را ثبت کنید.</p>'+
+    form("approval",paragraph("decision","یادداشت تأیید",state.done[index]||""),isDone(index)?"به‌روزرسانی تأیید":"ثبت تأیید فاز")+
+    (isDone(index)?'<div class="actions">'+button("undo","بازگرداندن به وضعیت بررسی")+'</div>':""));
+}
+const phaseGuides = {
+  0: {
+    title: "راهنمای فاز اول | تعریف پروژه",
+    summary: "در جلسه آغاز پروژه مشخص کنید نظام پرداخت قرار است کدام مسئله را حل کند و چه گروه‌هایی را پوشش دهد.",
+    steps: [
+      ["دامنه را روشن کنید", "نام شرکت‌ها، محل‌های کار، رده‌ها و نوع قراردادهای مشمول را در فرم بنویسید. مشخص کنید چه کسی پروژه را پیش می‌برد و چه کسی درباره دامنه و بودجه تصمیم می‌گیرد."],
+      ["مسئله را با یک شاهد ثبت کنید", "یک مثال قابل بررسی از دشواری جذب، اختلاف حقوق یا پاداشی که اثر مورد انتظار را نداشته است بیاورید. گروه درگیر، دوره مشاهده و اثری را که بر کار گذاشته بنویسید."],
+      ["دو تصمیم راهبردی را جدا بگیرید", "در «اولویت دوره» بنویسید مدیریت فعلاً روی رشد، حفظ نقدینگی یا تداوم عملیات تمرکز دارد. در «مبنای رقابت» بنویسید مشتری چرا به‌پرور را انتخاب می‌کند، برای نمونه به‌خاطر قیمت، کیفیت یا تحویل قابل‌اتکا."],
+      ["اقتصاد کار و نقش‌های حیاتی را بشناسید", "از مدیران تولید، فروش و مالی بپرسید توقف خط، ضایعات، تخفیف یا تأخیر در وصول چه اثری دارد. نقش‌هایی را ثبت کنید که خالی ماندن آن‌ها مستقیماً بر اولویت پروژه اثر می‌گذارد."],
+      ["بودجه و معیار موفقیت را ثبت کنید", "سقف بودجه اصلاح را با مالی روشن کنید. یک معیار قابل‌اندازه‌گیری انتخاب کنید و مشخص کنید خط مبنای آن را در فاز دوم از کدام منبع می‌گیرید. اگر رقم بودجه هنوز قطعی نیست، وضعیت و موعد تصمیم را بنویسید."]
+    ],
+    example: "فرض کنید اولویت دوره حفظ نقدینگی است و دلیل انتخاب به‌پرور از نگاه مشتری، تحویل قابل‌اتکاست. اگر جذب نیروی نگهداری تجهیزات دشوار باشد، زمان تکمیل استخدام و پیشنهادهای ردشده را برای همین نقش بررسی کنید.",
+    checks: [
+      "گروه‌های مشمول، مسئله اولویت‌دار و شاهد اولیه آن روشن‌اند.",
+      "اولویت دوره، مبنای رقابت و نقش‌های حیاتی جداگانه ثبت شده‌اند.",
+      "مسئول پروژه، مرجع تصمیم، وضعیت بودجه و معیار موفقیت مشخص‌اند."
+    ],
+    next: "تصمیم جلسه را در «تأیید خروجی فاز» ثبت کنید. مسئله و معیار انتخاب‌شده مشخص می‌کنند در فاز دوم، کنار سه فایل پایه، از کدام واحد چه شواهدی بخواهید."
+  },
+  1: {
+    title: "راهنمای فاز دوم | دریافت داده و تشخیص وضع موجود",
+    summary: "سه فایل پایه را از شرکت بگیرید، مغایرت‌ها را رفع کنید و هزینه فعلی پرداخت را با گزارش مالی تطبیق دهید.",
+    steps: [
+      ["درخواست را به مسئول هر داده بدهید", "از منابع انسانی فهرست مشاغل و کارکنان بی‌نام را بگیرید. از مالی ریز پرداخت و جمع هزینه کارفرما را برای همان دوره بخواهید. در چک‌لیست، وضعیت درخواست و موعد تحویل را ثبت کنید."],
+      ["فایل‌ها را با قالب سامانه آماده کنید", "قالب هر فایل را دانلود کنید. کد شغل باید میان فایل مشاغل و کارکنان مشترک باشد و شناسه بی‌نام فرد باید در فایل کارکنان و پرداخت یکسان بماند. فایل را با قالب CSV UTF-8 و مبلغ‌ها را به تومان آماده کنید."],
+      ["دوره بررسی را یکسان بگیرید", "حداقل ۱۲ ماه کامل و بسته‌شده را پوشش دهید. اگر پرداخت‌ها یا عملیات فصلی‌اند، دوره ۲۴ ماهه را بررسی کنید. برای افراد خارج‌شده، ماه پایان اشتغال را وارد کنید تا دوره کارکردشان درست بررسی شود."],
+      ["مغایرت را با واحد تحویل‌دهنده رفع کنید", "فایل‌ها را بارگذاری کنید و خطای شناسه، ردیف تکراری یا ماه جاافتاده را پیگیری کنید. اگر جمع‌ها اختلاف دارند، ماه و قلم پرداخت را با مالی بررسی کنید. پس از اصلاح، فایل را دوباره بارگذاری کنید."],
+      ["خط مبنا را تأیید و مسئله را تحلیل کنید", "جمع هزینه کارفرما را از گزارش مالی همان دوره وارد کنید و «تطبیق و تأیید خط مبنا» را بزنید. سپس در گزارش وضع موجود، حقوق پایه، فوق‌العاده ثابت، شیفت و اضافه‌کاری، پرداخت متغیر و مزایا را جدا بررسی کنید. مسئله‌ای را که به تصمیم نیاز دارد، همراه با شاهد و واحد درگیر، در یادداشت پیگیری ورودی مربوط ثبت کنید."]
+    ],
+    example: "فرض کنید دریافتی سرپرست تولید از سرپرست مالی بیشتر است. ابتدا ببینید اختلاف به حقوق پایه مربوط است یا به شیفت، اضافه‌کاری و پاداش. این بررسی تعیین می‌کند در فازهای بعد سراغ ساختار حقوق بروید یا قواعد پرداخت مربوط به شرایط کار را بازبینی کنید.",
+    checks: [
+      "مشاغل، کارکنان و پرداخت‌ها با شناسه‌های معتبر به هم متصل‌اند.",
+      "ماه‌های گزارش و جمع هزینه کارفرما با گزارش مالی همان دوره تطبیق دارند.",
+      "مسائل پرداخت با شاهد و گروه درگیر ثبت شده‌اند و موارد مبهم مسئول پیگیری دارند."
+    ],
+    next: "خط مبنای تأییدشده و مسائل اولویت‌دار را برای تدوین سیاست پرداخت در فاز سوم به کار ببرید. برای تمرین، از فایل‌های نمونه استفاده کنید. فایل‌هایی که وارد صفحه می‌کنید در حافظه همان نشست می‌مانند."
+  }
+};
+function phaseGuide(index) {
+  const guide=phaseGuides[index];
+  if(!guide) return "";
+  const steps=guide.steps.map(([title,copy])=>'<li><strong>'+esc(title)+'</strong><p>'+esc(copy).replace('CSV UTF-8','<bdi dir="ltr">CSV UTF-8</bdi>')+'</p></li>').join("");
+  const checks=guide.checks.map(copy=>'<li>'+esc(copy)+'</li>').join("");
+  return '<details class="panel phase-guide"><summary><strong>'+esc(guide.title)+'</strong><span>'+esc(guide.summary)+'</span></summary>'+
+    '<div class="guide-content"><h2>گام‌های انجام کار</h2><ol>'+steps+'</ol>'+
+    '<div class="guide-example"><h3>مثال فرضی برای به‌پرور</h3><p>'+esc(guide.example)+'</p></div>'+
+    '<h2>پیش از تأیید بررسی کنید</h2><ul>'+checks+'</ul><p class="guide-next">'+esc(guide.next)+'</p></div></details>';
+}
+function dataPage(a) {
+  const statuses=["در انتظار درخواست","درخواست‌شده","دریافت‌شده","نیازمند اصلاح","تأییدشده"];
+  const count=intake.filter(([key])=>schemas[key]?Boolean(data[key]):statuses.indexOf(state.intake[key]?.status)>=2).length;
+  return panel("درخواست داده از شرکت",'<p class="muted">'+n(count)+' از '+n(intake.length)+' ورودی دریافت شده یا در حال بررسی است.</p>'+
+    table(["ورودی و متولی","محتوای موردنیاز","استفاده در فرایند","وضعیت و پیگیری"],intake.map(([key,title,owner,desc,use])=>{
+      const record=state.intake[key]||{};
+      const status=schemas[key]?(approved?"تأییدشده":data[key]?"دریافت‌شده":record.status||statuses[0]):record.status||statuses[0];
+      return ['<strong>'+title+'</strong><br><span class="muted">'+owner+'</span>',desc,use,
+        '<label for="status-'+key+'">وضعیت '+title+'</label><select data-status="'+key+'" id="status-'+key+'" '+(schemas[key]&&data[key]?'disabled':'')+'>'+statuses.filter(item=>!schemas[key]||item!==statuses[4]||approved).map(item=>'<option '+(item===status?"selected":"")+'>'+item+'</option>').join("")+'</select>'+
+        '<label for="tracking-'+key+'">یادداشت پیگیری</label><input id="tracking-'+key+'" data-tracking="'+key+'" value="'+esc(record.note||"")+'">'];
+    })))+
+    panel("ورود فایل‌های ساختاریافته",'<p>برای هر ورودی، قالب را دانلود کنید و فایل را در اکسل با فرمت <bdi>CSV UTF-8</bdi> ذخیره کنید. ماه‌ها شمسی، ارقام فایل انگلیسی و مبالغ به تومان باشند. فایل‌های بارگذاری‌شده تا پایان این نشست در حافظه صفحه می‌مانند.</p>'+
+      '<div class="notice">از داده نمونه یا داده بی‌نام استفاده کنید. این نسخه محیط اشتراک‌گذاری تیمی برای ریز حقوق ندارد.</div>'+
+      (origin?'<p class="pill">'+(origin==="demo"?"داده نمونه":"داده بارگذاری‌شده در این نشست")+'</p>':"")+
+      '<div class="grid">'+Object.entries(labels).map(([key,title])=>'<div class="panel"><h3>'+title+'</h3><label for="file-'+key+'">انتخاب فایل '+title+'</label><input id="file-'+key+'" data-file="'+key+'" type="file" accept=".csv,text/csv">'+
+        '<p class="muted">'+(data[key]?n(data[key].length)+" ردیف · "+esc(fileInfo[key]):"در انتظار فایل")+'</p>'+
+        (issueByFile[key]?'<p class="error" role="alert">'+esc(issueByFile[key])+'</p>':"")+'<div class="actions">'+button("template:"+key,"دانلود قالب")+'</div></div>').join("")+'</div>'+
+      '<div class="actions">'+button("demo","بارگذاری سه فایل نمونه")+(origin?button("clear","خروج از داده‌های این نشست","quiet"):"")+'</div>')+
+    panel("کنترل کیفیت و تأیید خط مبنا",
+      (a.problems.length?'<ul class="error">'+a.problems.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>':'<p class="pill">کنترل اتصال شناسه‌ها و پوشش ماه‌ها انجام شد.</p>')+
+      (Object.keys(issueByFile).length?'<p class="error">برای تأیید، خطای فایل‌های بارگذاری‌شده را برطرف کنید.</p>':"")+
+      (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینه کارفرما طبق گزارش مالی",reconciliation),"تطبیق و تأیید خط مبنا")))+
+    panel("گزارش وضع موجود",summary(a)+table(["واحد و خانواده","تعداد افراد","حقوق پایه","فوق‌العاده ثابت","شیفت و اضافه‌کاری","پرداخت متغیر","مزایای نقدی","هزینه کارفرما"],
+      [...a.grouped].map(([key,item])=>[esc(key),n(item.people.size),money(item.base),money(item.fixed),money(item.shift+item.overtime),money(item.incentive),money(item.benefits),money(item.cost)])));
+}
+function gradePage(a) {
+  const values=state.grades.map(row=>'<option value="'+esc(row.code)+'">'+esc(row.code)+'</option>').join("");
+  const latest=a.months.at(-1);
+  const position={below:0,inside:0,above:0,unmapped:0};
+  for(const row of a.rows.filter(row=>row.month===latest)) {
+    const job=a.jobs.get(a.people.get(row.employee_id)?.job_id);
+    const grade=job && state.grades.find(item=>item.code===state.jobGrades[job.job_id]);
+    position[!grade?"unmapped":row.base<grade.min?"below":row.base>grade.max?"above":"inside"]++;
+  }
+  return panel("ساختار حقوق پایه",form("grade",field("code","کد گرید","","text",'required pattern="[A-Za-z0-9_-]+" maxlength="20"')+
+    numeric("min","حداقل حقوق")+numeric("mid","میانه حقوق")+numeric("max","حداکثر حقوق"),"ثبت یا به‌روزرسانی گرید")+
+    table(["گرید","حداقل","میانه","حداکثر"],state.grades.map(row=>[esc(row.code),money(row.min),money(row.mid),money(row.max)])))+
+    panel("اتصال شغل به گرید پیشنهادی",a.jobs.size&&values?
+      table(["شغل","خانواده","گرید جاری","گرید پیشنهادی"],[...a.jobs.values()].map(job=>[
+        esc(job.title),esc(job.family),esc(job.grade||"—"),'<select aria-label="گرید پیشنهادی '+esc(job.title)+'" data-job="'+esc(job.job_id)+'"><option value="">انتخاب گرید</option>'+state.grades.map(row=>'<option '+(state.jobGrades[job.job_id]===row.code?"selected ":"")+'value="'+esc(row.code)+'">'+esc(row.code)+'</option>').join("")+'</select>'
+      ])):'<p class="muted">برای اتصال، فایل مشاغل و دست‌کم یک گرید لازم است.</p>')+
+    panel("جایگاه حقوق پایه در آخرین ماه",latest?table(["پایین‌تر از بازه","در بازه","بالاتر از بازه","بدون گرید پیشنهادی"],[[n(position.below),n(position.inside),n(position.above),n(position.unmapped)]]):'<p class="muted">ابتدا فایل ریز پرداخت را وارد کنید.</p>');
+}
+function incentivePage() {
+  return panel("آزمایش فرمول پاداش",'<p class="muted">این ماشین‌حساب برای شاخصی است که مقدار بیشتر آن مطلوب است. زیر آستانه، پاداش صفر است. از آستانه به بالا، نسبت عملکرد به هدف با سقف تعیین‌شده اعمال می‌شود.</p>'+
+    form("incentive",field("group","گروه یا شاخص","","text",'required maxlength="100"')+
+      field("target","هدف شاخص","","number",'min="0.000001" step="any" required')+numeric("actual","عملکرد واقعی")+
+      numeric("threshold","آستانه تحقق به درصد",80)+numeric("limit","سقف تحقق قابل پرداخت به درصد",120)+
+      numeric("reward","پاداش هدف به تومان"),"محاسبه و ثبت")+
+    table(["گروه یا شاخص","تحقق","ضریب پرداخت","پاداش نمونه"],state.incentives.map(row=>[esc(row.group),n(row.ratio)+"٪",n(row.rate)+"٪",money(row.amount)])));
+}
+function scenarioPage(a) {
+  if(!approved) return panel("شبیه‌سازی هزینه",'<p>برای مقایسه هزینه‌ها ابتدا داده‌های پرداخت را اعتبارسنجی کنید و خط مبنا را در فاز دوم تأیید کنید.</p><div class="actions">'+button("nav:1","رفتن به تأیید خط مبنا")+'</div>');
+  return panel("مقایسه سناریوهای هزینه",'<p class="muted">درصد تغییر روی هزینه کارفرما در دوره مبنا اعمال می‌شود. هزینه یک‌باره جداگانه اضافه می‌شود.</p>'+
+    form("scenario",field("title","نام سناریو","","text",'required maxlength="75"')+
+      field("percent","تغییر هزینه دوره به درصد","","number",'required min="-100" step="any"')+
+      numeric("once","هزینه یک‌باره",0),"محاسبه و ثبت")+
+    table(["سناریو","هزینه دوره پس از تغییر","هزینه یک‌باره","جمع"],state.scenarios.map(row=>{
+      const recurring=a.total*(1+row.percent/100);
+      return [esc(row.title),money(recurring),money(row.once),money(recurring+row.once)];
+    })));
+}
+function render() {
+  const a=analysis();
+  byId("nav").innerHTML=[[-1,"نمای کلی"],...phases.map(([title],index)=>[index,title])].map(([index,title])=>
+    '<button data-action="nav:'+index+'" '+(index===page?'aria-current="page"':'')+'><span class="step-icon" aria-hidden="true">'+(index===-1?"⌂":isDone(index)?"✓":n(index+1))+'</span>'+title+'</button>').join("");
+  if(page===-1) { byId("main").innerHTML=home(a); return; }
+  const [title,owner,output]=phases[page];
+  let pageBody=heading(title,output,'<span class="pill">'+owner+'</span>');
+  pageBody+=phaseGuide(page);
+  if(page===1) pageBody+=panel("ثبت دریافت و بررسی داده‌ها",decisionForm(page))+dataPage(a);
+  else {
+    pageBody+=panel("ثبت تصمیم‌ها و مستندات",decisionForm(page))
+    +({3:()=>gradePage(a),4:incentivePage,5:()=>scenarioPage(a)}[page]?.()||"")+approval(page);
+  }
+  const previous=page>0?button("nav:"+(page-1),"فاز قبل"):"";
+  const next=page<phases.length-1?button("nav:"+(page+1),"فاز بعد","primary"):button("nav:-1","نمای کلی","primary");
+  byId("main").innerHTML=pageBody+'<div class="actions">'+previous+next+'</div>';
+}
+function go(index) {page=index;render();byId("main").focus();window.scrollTo(0,0);}
+function loadDemo() {
+  if(origin==="upload"&&!window.confirm("داده‌های بارگذاری‌شده این نشست با داده نمونه جایگزین شوند؟")) return;
+  const demo=example();
+  data=Object.fromEntries(Object.entries(demo).map(([key,value])=>[key,readRows(key,value)]));
+  fileInfo=Object.fromEntries(Object.keys(data).map(key=>[key,"داده نمونه"]));
+  origin="demo"; approved=false; issueByFile={};reconciliation=analysis().total;
+  go(1);notify("داده نمونه بارگذاری شد. جمع نمونه آماده تطبیق است.");
+}
+function exportReport() {
+  const a=analysis();
+  const report={title:"طراحی نظام جامع پرداخت به‌پرور",dataMode:origin||"بدون داده",baselineApproved:approved,
+    period:a.months,headcount:a.people.size,employerCost:a.total,validation:a.problems,
+    phases:phases.map(([title,owner,output],i)=>({title,owner,output,approved:isDone(i),decision:state.done[i]||""})),
+    intake:state.intake,grades:state.grades,incentives:state.incentives,scenarios:state.scenarios.map(row=>({...row,computedTotal:approved?a.total*(1+row.percent/100)+row.once:null}))};
+  const lines=[report.title,"منبع داده: "+(origin==="demo"?"نمونه":origin==="upload"?"فایل‌های این نشست":"بدون داده"),
+    "خط مبنا: "+(approved?"تأییدشده":"در حال بررسی"),"هزینه دوره: "+money(a.total),"",
+    ...report.phases.flatMap((item,i)=>[n(i+1)+". "+item.title,"متولی: "+item.owner,"خروجی: "+item.output,"وضعیت: "+(item.approved?"تأیید شده":"در حال بررسی"),...decisionReportLines(i),...(item.decision?["تصمیم: "+item.decision]:[]),""]),
+    "مغایرت‌ها",...report.validation,"","گریدهای طراحی‌شده",...report.grades.map(row=>row.code+"، "+money(row.min)+" تا "+money(row.max)),
+    "نمونه‌های پاداش",...report.incentives.map(row=>row.group+"، "+money(row.amount)),
+    "سناریوها",...report.scenarios.map(row=>row.title+"، "+(row.computedTotal===null?"در انتظار خط مبنای تأییدشده":money(row.computedTotal)))];
+  download("Behparvar-Pay-Report.txt","\uFEFF"+lines.join("\n"));notify("گزارش تجمیعی آماده شد.");
+}
+document.addEventListener("click",event=>{
+  const action=event.target.closest("[data-action]")?.dataset.action;
+  if(!action) return;
+  const [name,value]=action.split(":");
+  if(name==="nav") go(Number(value));
+  if(name==="demo") loadDemo();
+  if(name==="export") exportReport();
+  if(name==="template") download("Behparvar-"+value+".csv","\uFEFF"+schemas[value].join(",")+"\n","text/csv;charset=utf-8");
+  if(name==="undo") {delete state.done[page]; save("تأیید فاز برداشته شد.");render();}
+  if(name==="clear" && window.confirm("فایل‌ها از حافظه این نشست خارج شوند؟")) {
+    data={};fileInfo={};issueByFile={};origin="";approved=false;reconciliation="";render();notify("داده‌های نشست خارج شدند.");
+  }
+});
+document.addEventListener("change",async event=>{
+  const input=event.target;
+  const {status,tracking,file,job}=input.dataset;
+  if(status||tracking) {
+    const key=status||tracking;
+    state.intake[key]={...state.intake[key],[status?"status":"note"]:input.value};save();
+  }
+  if(job) {
+    if(input.value) state.jobGrades[job]=input.value; else delete state.jobGrades[job];
+    save();render();
+  }
+  if(file&&input.files[0]) {
+    const picked=input.files[0];
+    approved=false;
+    try {
+      if(picked.size>12*1024*1024) throw Error("حجم فایل باید حداکثر ۱۲ مگابایت باشد.");
+      const parsed=readRows(file,await picked.text());
+      if(origin==="demo") {data={};fileInfo={};issueByFile={};reconciliation="";}
+      origin="upload";data[file]=parsed;fileInfo[file]=picked.name;delete issueByFile[file];
+      reconciliation="";notify("فایل وارد شد.");
+    } catch(error) {issueByFile[file]=error.message;notify("فایل جدید پذیرفته نشد.");}
+    render();
+  }
+});
+document.addEventListener("submit",event=>{
+  const kind=event.target.dataset.form;
+  if(!kind) return;
+  event.preventDefault();
+  const submission=new FormData(event.target);
+  const values=Object.fromEntries(submission);
+  for(const key of Object.keys(values)) values[key]=values[key].trim();
+  if(kind==="notes") {
+    const fields=phases[page][3];
+    state.notes[page]=Object.fromEntries(fields.map(([key])=>[key,values[key]||""]));
+    if(page===0||page===1) {
+      state.choices[page]=Object.fromEntries(fields.map(([key])=>[key,submission.getAll(choiceName(key))]));
+    }
+    save(page===0||page===1?"انتخاب‌ها و توضیحات ذخیره شد.":"ذخیره شد.");
+    return;
+  }
+  if(kind==="approval") {
+    if(!values.decision) {notify("برای تأیید، مبنای تصمیم را بنویسید.");return;}
+    if(page>1&&(!approved||!isDone(0))) {notify("ابتدا تعریف پروژه و خط مبنا را تأیید کنید.");return;}
+    if(page>1&&!isDone(page-1)) {notify("پیش از تأیید، خروجی فاز قبل را بررسی و ثبت کنید.");return;}
+    state.done[page]=values.decision;save("خروجی فاز تأیید شد.");
+  }
+  if(kind==="baseline") {
+    const result=analysis();
+    if(result.problems.length||Object.keys(issueByFile).length) {notify("ابتدا خطاهای داده را برطرف کنید.");return;}
+    reconciliation=Number(values.finance_total);
+    approved=Math.abs(result.total-reconciliation)<0.01;
+    notify(approved?"خط مبنای هزینه تأیید شد.":"جمع فایل با گزارش مالی اختلاف دارد. اختلاف: "+money(Math.abs(result.total-reconciliation)));
+  }
+  if(kind==="grade") {
+    const min=Number(values.min),mid=Number(values.mid),max=Number(values.max);
+    if(!(min<mid&&mid<max)) {notify("حداقل، میانه و حداکثر باید به ترتیب افزایشی باشند.");return;}
+    state.grades=state.grades.filter(row=>row.code!==values.code).concat({code:values.code,min,mid,max});
+    save("گرید ثبت شد.");
+  }
+  if(kind==="incentive") {
+    const target=Number(values.target),threshold=Number(values.threshold),limit=Number(values.limit);
+    if(!values.group||target<=0||limit<threshold) {notify("عنوان، هدف مثبت و سقف بزرگ‌تر یا برابر آستانه لازم است.");return;}
+    const ratio=Number(values.actual)/target*100;
+    const rate=ratio<threshold?0:Math.min(ratio,limit);
+    const row={...values,ratio,rate,amount:Number(values.reward)*rate/100};
+    state.incentives=state.incentives.filter(item=>item.group!==row.group).concat(row);
+    save("نمونه پاداش ثبت شد.");
+  }
+  if(kind==="scenario") {
+    if(!approved||!values.title) {notify("خط مبنا و نام سناریو لازم است.");return;}
+    const row={title:values.title,percent:Number(values.percent),once:Number(values.once)};
+    state.scenarios=state.scenarios.filter(item=>item.title!==row.title).concat(row);
+    save("سناریو ثبت شد.");
+  }
+  render();
+});
+render();

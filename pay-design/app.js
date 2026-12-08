@@ -340,10 +340,11 @@ function dataPage(a) {
     })))+
     panel("ورود فایل‌های ساختاریافته",'<p>برای هر ورودی، قالب را دانلود کنید و فایل را در اکسل با فرمت <bdi>CSV UTF-8</bdi> ذخیره کنید. ماه‌ها شمسی، ارقام فایل انگلیسی و مبالغ به تومان باشند. فایل‌های بارگذاری‌شده تا پایان این نشست در حافظه صفحه می‌مانند.</p>'+
       '<div class="notice">از داده نمونه یا داده بی‌نام استفاده کنید. این نسخه محیط اشتراک‌گذاری تیمی برای ریز حقوق ندارد.</div>'+
+      '<p>«قالب خالی» فقط سرستون‌ها را دارد. «دانلود نمونهٔ ساختگی» همان فایل تمرینی را می‌دهد تا قبل از آماده‌کردن فایل خود، ساختار آن را در اکسل ببینید.</p>'+
       (origin?'<p class="pill">'+(origin==="demo"?"داده نمونه":"داده بارگذاری‌شده در این نشست")+'</p>':"")+
       '<div class="grid">'+Object.entries(labels).map(([key,title])=>'<div class="panel"><h3>'+title+'</h3><label for="file-'+key+'">انتخاب فایل '+title+'</label><input id="file-'+key+'" data-file="'+key+'" type="file" accept=".csv,text/csv">'+
         '<p class="muted">'+(data[key]?n(data[key].length)+" ردیف · "+esc(fileInfo[key]):"در انتظار فایل")+'</p>'+
-        (issueByFile[key]?'<p class="error" role="alert">'+esc(issueByFile[key])+'</p>':"")+'<div class="actions">'+button("template:"+key,"دانلود قالب")+'</div></div>').join("")+'</div>'+
+        (issueByFile[key]?'<p class="error" role="alert">'+esc(issueByFile[key])+'</p>':"")+'<div class="actions">'+button("template:"+key,"دانلود قالب خالی")+button("sample:"+key,"دانلود نمونهٔ ساختگی","quiet")+'</div></div>').join("")+'</div>'+
       '<div class="actions">'+button("demo","بارگذاری سه فایل نمونه")+(origin?button("clear","خروج از داده‌های این نشست","quiet"):"")+'</div>')+
     panel("کنترل کیفیت و تأیید خط مبنا",
       (a.problems.length?'<ul class="error">'+a.problems.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>':'<p class="pill">کنترل اتصال شناسه‌ها و پوشش ماه‌ها انجام شد.</p>')+
@@ -437,6 +438,7 @@ document.addEventListener("click",event=>{
   if(name==="demo") loadDemo();
   if(name==="export") exportReport();
   if(name==="template") download("Behparvar-"+value+".csv","\uFEFF"+schemas[value].join(",")+"\n","text/csv;charset=utf-8");
+  if(name==="sample" && Object.hasOwn(schemas,value)) download("Behparvar-demo-"+value+".csv","\uFEFF"+example()[value]+"\n","text/csv;charset=utf-8");
   if(name==="undo") {delete state.done[page]; save("تأیید فاز برداشته شد.");render();}
   if(name==="clear" && window.confirm("فایل‌ها از حافظه این نشست خارج شوند؟")) {
     data={};fileInfo={};issueByFile={};origin="";approved=false;reconciliation="";render();notify("داده‌های نشست خارج شدند.");

@@ -471,12 +471,21 @@ function loadDemo() {
 }
 function exportReport() {
   const a=analysis();
+  const validation=[...a.problems];
+  for(const [kind,label] of Object.entries(labels)) {
+    if(pendingFiles.has(kind)) validation.push("فایل "+label+" هنوز در حال خواندن است؛ گزارش نتیجهٔ فایل جدید را ندارد.");
+    else if(issueByFile[kind]) validation.push("فایل جدید "+label+" پذیرفته نشد"+(data[kind]?"؛ گزارش از آخرین فایل معتبر استفاده می‌کند.":"."));
+  }
+  if(!approved&&!validation.length&&reconciliation!==""&&Number.isFinite(reconciliation)) {
+    const difference=Math.abs(a.total-reconciliation);
+    if(difference>=0.01) validation.push("اختلاف با گزارش مالی: "+money(difference)+".");
+  }
   const report={title:"طراحی نظام جامع پرداخت به‌پرور",dataMode:origin||"بدون داده",baselineApproved:approved,
-    period:a.months,headcount:a.people.size,employerCost:a.total,validation:a.problems,
+    period:a.months,headcount:a.people.size,employerCost:a.total,validation,
     phases:phases.map(([title,owner,output],i)=>({title,owner,output,approved:isDone(i),decision:state.done[i]||""})),
     intake:state.intake,grades:state.grades,incentives:state.incentives,scenarios:state.scenarios.map(row=>({...row,computedTotal:approved?a.total*(1+row.percent/100)+row.once:null}))};
   const lines=[report.title,"منبع داده: "+(origin==="demo"?"نمونه":origin==="upload"?"فایل‌های این نشست":"بدون داده"),
-    "خط مبنا: "+(approved?"تأییدشده":"در حال بررسی"),"هزینه دوره: "+money(a.total),"",
+    "خط مبنا: "+(approved?"تأییدشده":"در حال بررسی"),"هزینه دوره"+(approved?"":" (موقت و تأییدنشده)")+": "+(a.rows.length?money(a.total):"فایل پرداخت در دسترس نیست"),"",
     ...report.phases.flatMap((item,i)=>[n(i+1)+". "+item.title,"متولی: "+item.owner,"خروجی: "+item.output,"وضعیت: "+(item.approved?"تأیید شده":"در حال بررسی"),...decisionReportLines(i),...(item.decision?["تصمیم: "+item.decision]:[]),""]),
     "مغایرت‌ها",...report.validation,"","گریدهای طراحی‌شده",...report.grades.map(row=>row.code+"، "+money(row.min)+" تا "+money(row.max)),
     "نمونه‌های پاداش",...report.incentives.map(row=>row.group+"، "+money(row.amount)),

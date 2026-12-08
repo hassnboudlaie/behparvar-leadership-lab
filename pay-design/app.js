@@ -354,7 +354,7 @@ function dataPage(a) {
         '<label for="status-'+key+'">وضعیت '+title+'</label><select data-status="'+key+'" id="status-'+key+'" '+(schemas[key]&&data[key]?'disabled':'')+'>'+statuses.filter(item=>!schemas[key]||item!==statuses[4]||approved).map(item=>'<option '+(item===status?"selected":"")+'>'+item+'</option>').join("")+'</select>'+
         '<label for="tracking-'+key+'">یادداشت پیگیری</label><input id="tracking-'+key+'" data-tracking="'+key+'" value="'+esc(record.note||"")+'">'];
     })))+
-    panel("ورود فایل‌های ساختاریافته",'<p>برای هر ورودی، قالب را دانلود کنید و فایل را در اکسل با فرمت <bdi>CSV UTF-8</bdi> ذخیره کنید. ماه‌ها شمسی، ارقام فایل انگلیسی و مبالغ به تومان باشند. فایل‌های بارگذاری‌شده تا پایان این نشست در حافظه صفحه می‌مانند.</p>'+
+    panel("ورود فایل‌های ساختاریافته",'<p>برای هر ورودی، قالب را دانلود کنید و فایل را در اکسل با فرمت <bdi>CSV UTF-8</bdi> ذخیره کنید. ماه‌ها شمسی، ارقام فایل انگلیسی و مبالغ به تومان باشند. اگر خروجی مالی به ریال است، پیش از ورود، تمام ستون‌های مبلغ را بر ۱۰ تقسیم کنید. برای مثال، ۱۰۰٬۰۰۰ ریال برابر ۱۰٬۰۰۰ تومان است. فایل‌های بارگذاری‌شده تا پایان این نشست در حافظه صفحه می‌مانند.</p>'+
       '<div class="notice">از داده نمونه یا داده بی‌نام استفاده کنید. این نسخه محیط اشتراک‌گذاری تیمی برای ریز حقوق ندارد.</div>'+
       '<p>«قالب خالی» فقط سرستون‌ها را دارد. «دانلود نمونهٔ ساختگی» همان فایل تمرینی را می‌دهد تا قبل از آماده‌کردن فایل خود، ساختار آن را در اکسل ببینید.</p>'+
       (origin?'<p class="pill">'+(origin==="demo"?"داده نمونه":"داده بارگذاری‌شده در این نشست")+'</p>':"")+
@@ -365,7 +365,7 @@ function dataPage(a) {
     panel("کنترل کیفیت و تأیید خط مبنا",
       (a.problems.length?'<ul class="error">'+a.problems.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>':'<p class="pill">کنترل اتصال شناسه‌ها و پوشش ماه‌ها انجام شد.</p>')+
       (Object.keys(issueByFile).length?'<p class="error">برای تأیید، خطای فایل‌های بارگذاری‌شده را برطرف کنید.</p>':"")+
-      (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینه کارفرما طبق گزارش مالی",reconciliation),"تطبیق و تأیید خط مبنا")))+
+      (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینهٔ کارفرما طبق گزارش مالی، به تومان",reconciliation),"تطبیق و تأیید خط مبنا")))+
     panel("گزارش وضع موجود",summary(a)+table(["واحد و خانواده","تعداد افراد","حقوق پایه","فوق‌العاده ثابت","شیفت و اضافه‌کاری","پرداخت متغیر","مزایای نقدی","هزینه کارفرما"],
       [...a.grouped].map(([key,item])=>[esc(key),n(item.people.size),money(item.base),money(item.fixed),money(item.shift+item.overtime),money(item.incentive),money(item.benefits),money(item.cost)])));
 }
@@ -510,8 +510,12 @@ document.addEventListener("submit",event=>{
     const result=analysis();
     if(result.problems.length||Object.keys(issueByFile).length) {notify("ابتدا خطاهای داده را برطرف کنید.");return;}
     reconciliation=Number(values.finance_total);
-    approved=Math.abs(result.total-reconciliation)<0.01;
-    notify(approved?"خط مبنای هزینه تأیید شد.":"جمع فایل با گزارش مالی اختلاف دارد. اختلاف: "+money(Math.abs(result.total-reconciliation)));
+    const difference=Math.abs(result.total-reconciliation);
+    approved=difference<0.01;
+    const possibleUnitMismatch=!approved&&reconciliation>0&&result.total>0&&
+      (Math.abs(reconciliation/10-result.total)<0.01||Math.abs(result.total/10-reconciliation)<0.01);
+    notify(approved?"خط مبنای هزینه تأیید شد.":"جمع فایل با گزارش مالی اختلاف دارد. اختلاف: "+money(difference)+
+      (possibleUnitMismatch?" نسبت دو مبلغ ۱۰ به ۱ است؛ بررسی کنید هر دو به تومان باشند.":""));
   }
   if(kind==="grade") {
     const min=Number(values.min),mid=Number(values.mid),max=Number(values.max);

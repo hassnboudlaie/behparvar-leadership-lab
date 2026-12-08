@@ -60,6 +60,7 @@ let origin = "";
 let approved = false;
 let reconciliation = "";
 let issueByFile = {};
+const pendingFiles = new Map();
 let page = -1;
 let toastTimer;
 function notify(message) {
@@ -377,13 +378,14 @@ function dataPage(a) {
       '<p>«قالب خالی» فقط سرستون‌ها را دارد. «دانلود نمونهٔ ساختگی» همان فایل تمرینی را می‌دهد تا قبل از آماده‌کردن فایل خود، ساختار آن را در اکسل ببینید.</p>'+
       (origin?'<p class="pill">'+(origin==="demo"?"داده نمونه":"داده بارگذاری‌شده در این نشست")+'</p>':"")+
       '<div class="grid">'+Object.entries(labels).map(([key,title])=>'<div class="panel"><h3>'+title+'</h3><label for="file-'+key+'">انتخاب فایل '+title+'</label><input id="file-'+key+'" data-file="'+key+'" type="file" accept=".csv,text/csv">'+
-        '<p class="muted">'+(data[key]?n(data[key].length)+" ردیف · "+esc(fileInfo[key]):"در انتظار فایل")+'</p>'+
+        '<p class="muted">'+(pendingFiles.has(key)?"در حال خواندن فایل جدید…":data[key]?n(data[key].length)+" ردیف · "+esc(fileInfo[key]):"در انتظار فایل")+'</p>'+
         (issueByFile[key]?'<p class="error" role="alert">'+esc(issueByFile[key])+'</p>':"")+'<div class="actions">'+button("template:"+key,"دانلود قالب خالی")+button("sample:"+key,"دانلود نمونهٔ ساختگی","quiet")+'</div></div>').join("")+'</div>'+
-      '<div class="actions">'+button("demo","بارگذاری سه فایل نمونه")+(origin?button("clear","خروج از داده‌های این نشست","quiet"):"")+'</div>')+
+      '<div class="actions">'+button("demo","بارگذاری سه فایل نمونه")+(origin||pendingFiles.size?button("clear","خروج از داده‌های این نشست","quiet"):"")+'</div>')+
     panel("کنترل کیفیت و تأیید خط مبنا",
       (a.problems.length?'<ul class="error">'+a.problems.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>':'<p class="pill">کنترل اتصال شناسه‌ها و پوشش ماه‌ها انجام شد.</p>')+
       (Object.keys(issueByFile).length?'<p class="error">برای تأیید، خطای فایل‌های بارگذاری‌شده را برطرف کنید.</p>':"")+
-      (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینهٔ کارفرما طبق گزارش مالی، به تومان",reconciliation),"تطبیق و تأیید خط مبنا")))+
+      (pendingFiles.size?'<p role="status">پس از خواندن فایل‌ها، می‌توانید خط مبنا را تطبیق دهید.</p>':"")+
+      (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(pendingFiles.size||a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینهٔ کارفرما طبق گزارش مالی، به تومان",reconciliation),"تطبیق و تأیید خط مبنا")))+
     panel("گزارش وضع موجود",summary(a)+(a.grouped.size?'<p class="muted">اگر همهٔ ستون‌ها در صفحه جا نمی‌شوند، جدول را به پهلو بکشید یا پس از انتخاب آن با کلید تب، از کلیدهای جهت‌نما استفاده کنید.</p>':"")+table(["واحد و خانواده","تعداد افراد","حقوق پایه","فوق‌العاده ثابت","شیفت و اضافه‌کاری","پرداخت متغیر","مزایای نقدی","هزینه کارفرما"],
       [...a.grouped].map(([key,item])=>[esc(key),n(item.people.size),money(item.base),money(item.fixed),money(item.shift+item.overtime),money(item.incentive),money(item.benefits),money(item.cost)]),"جدول هزینهٔ پرداخت به تفکیک واحد و خانوادهٔ شغلی"));
 }
@@ -444,6 +446,7 @@ function render() {
 function go(index) {page=index;render();byId("main").focus();window.scrollTo(0,0);}
 function loadDemo() {
   if(origin==="upload"&&!window.confirm("داده‌های بارگذاری‌شده این نشست با داده نمونه جایگزین شوند؟")) return;
+  pendingFiles.clear();
   const demo=example();
   data=Object.fromEntries(Object.entries(demo).map(([key,value])=>[key,readRows(key,value)]));
   fileInfo=Object.fromEntries(Object.keys(data).map(key=>[key,"داده نمونه"]));
@@ -475,6 +478,7 @@ document.addEventListener("click",event=>{
   if(name==="sample" && Object.hasOwn(schemas,value)) download("Behparvar-demo-"+value+".csv","\uFEFF"+example()[value]+"\n","text/csv;charset=utf-8");
   if(name==="undo") {delete state.done[page]; save("تأیید فاز برداشته شد.");render();}
   if(name==="clear" && window.confirm("فایل‌ها از حافظه این نشست خارج شوند؟")) {
+    pendingFiles.clear();
     data={};fileInfo={};issueByFile={};origin="";approved=false;reconciliation="";render();notify("داده‌های نشست خارج شدند.");
   }
 });
@@ -491,15 +495,24 @@ document.addEventListener("change",async event=>{
   }
   if(file&&input.files[0]) {
     const picked=input.files[0];
+    const request={};
+    pendingFiles.set(file,request);
     approved=false;
+    render();
     try {
       if(picked.size>12*1024*1024) throw Error("حجم فایل باید حداکثر ۱۲ مگابایت باشد.");
-      const parsed=readRows(file,await picked.text());
-      if(origin==="demo") {data={};fileInfo={};issueByFile={};reconciliation="";}
+      const source=await picked.text();
+      if(pendingFiles.get(file)!==request) return;
+      const parsed=readRows(file,source);
+      if(origin==="demo") {data={};fileInfo={};reconciliation="";}
       origin="upload";data[file]=parsed;fileInfo[file]=picked.name;delete issueByFile[file];
       reconciliation="";notify("فایل وارد شد.");
-    } catch(error) {issueByFile[file]=error.message;notify("فایل جدید پذیرفته نشد.");}
-    render();
+    } catch(error) {
+      if(pendingFiles.get(file)!==request) return;
+      issueByFile[file]=error.message;notify("فایل جدید پذیرفته نشد.");
+    } finally {
+      if(pendingFiles.get(file)===request) {pendingFiles.delete(file);render();}
+    }
   }
 });
 document.addEventListener("submit",event=>{
@@ -525,6 +538,7 @@ document.addEventListener("submit",event=>{
     state.done[page]=values.decision;save("خروجی فاز تأیید شد.");
   }
   if(kind==="baseline") {
+    if(pendingFiles.size) {notify("صبر کنید تا خواندن فایل‌ها تمام شود.");return;}
     const result=analysis();
     if(result.problems.length||Object.keys(issueByFile).length) {notify("ابتدا خطاهای داده را برطرف کنید.");return;}
     reconciliation=Number(values.finance_total);

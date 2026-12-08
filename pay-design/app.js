@@ -177,9 +177,9 @@ function example() {
 const button=(action,label,cls="secondary")=>'<button type="button" class="'+cls+'" data-action="'+action+'">'+label+'</button>';
 const heading=(title,body,extra="")=>'<section class="hero"><h1>'+title+'</h1><p>'+body+'</p>'+extra+'</section>';
 const panel=(title,body)=>'<section class="panel"><h2>'+title+'</h2>'+body+'</section>';
-function table(head,rows) {
+function table(head,rows,scrollLabel="") {
   if(!rows.length) return '<p class="muted">هنوز داده‌ای برای نمایش وجود ندارد.</p>';
-  return '<div class="table-wrap"><table><thead><tr>'+head.map(item=>'<th scope="col">'+item+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(item=>'<td>'+item+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  return '<div class="table-wrap"'+(scrollLabel?' tabindex="0" role="region" aria-label="'+esc(scrollLabel)+'"':"")+'><table><thead><tr>'+head.map(item=>'<th scope="col">'+item+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(item=>'<td>'+item+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
 }
 const field=(key,label,value="",type="text",attributes="")=>'<div><label for="'+key+'">'+label+'</label><input id="'+key+'" name="'+key+'" type="'+type+'" value="'+esc(value)+'" '+attributes+'></div>';
 const numeric=(key,label,value="",extra="")=>field(key,label,value,"number",'min="0" step="any" required '+extra);
@@ -366,8 +366,8 @@ function dataPage(a) {
       (a.problems.length?'<ul class="error">'+a.problems.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>':'<p class="pill">کنترل اتصال شناسه‌ها و پوشش ماه‌ها انجام شد.</p>')+
       (Object.keys(issueByFile).length?'<p class="error">برای تأیید، خطای فایل‌های بارگذاری‌شده را برطرف کنید.</p>':"")+
       (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینهٔ کارفرما طبق گزارش مالی، به تومان",reconciliation),"تطبیق و تأیید خط مبنا")))+
-    panel("گزارش وضع موجود",summary(a)+table(["واحد و خانواده","تعداد افراد","حقوق پایه","فوق‌العاده ثابت","شیفت و اضافه‌کاری","پرداخت متغیر","مزایای نقدی","هزینه کارفرما"],
-      [...a.grouped].map(([key,item])=>[esc(key),n(item.people.size),money(item.base),money(item.fixed),money(item.shift+item.overtime),money(item.incentive),money(item.benefits),money(item.cost)])));
+    panel("گزارش وضع موجود",summary(a)+(a.grouped.size?'<p class="muted">اگر همهٔ ستون‌ها در صفحه جا نمی‌شوند، جدول را به پهلو بکشید یا پس از انتخاب آن با کلید تب، از کلیدهای جهت‌نما استفاده کنید.</p>':"")+table(["واحد و خانواده","تعداد افراد","حقوق پایه","فوق‌العاده ثابت","شیفت و اضافه‌کاری","پرداخت متغیر","مزایای نقدی","هزینه کارفرما"],
+      [...a.grouped].map(([key,item])=>[esc(key),n(item.people.size),money(item.base),money(item.fixed),money(item.shift+item.overtime),money(item.incentive),money(item.benefits),money(item.cost)]),"جدول هزینهٔ پرداخت به تفکیک واحد و خانوادهٔ شغلی"));
 }
 function gradePage(a) {
   const values=state.grades.map(row=>'<option value="'+esc(row.code)+'">'+esc(row.code)+'</option>').join("");

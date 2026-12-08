@@ -337,6 +337,20 @@ const phaseGuides = {
     next: "تصمیم مصوب یا موقت و دلیل آن را در «تأیید خروجی فاز» ثبت کنید. در فاز چهارم، ارزش‌گذاری شغل را مستقل از عملکرد فرد انجام دهید و از سیاست بازار برای تعیین بازهٔ حقوق استفاده کنید."
   }
 };
+const legalChecks = {
+  1: ["دورهٔ اجرا و مبنای هر قلم پرداخت را مشخص کنید. نسخهٔ قراردادها، بخشنامهٔ مزد همان سال، مستند طرح طبقه‌بندی در صورت شمول و مبنای بیمه و مالیات را در محیط خصوصی سازمان نگه دارید."],
+  2: ["کف قانونی و مزایای ابلاغی را از هدف بازار و بودجه جدا کنید (مادهٔ ۴۱). تفاوت پرداخت بین افراد در کار یکسان و شرایط یکسان را با منابع انسانی و حقوقی بررسی کنید (مادهٔ ۳۸)."],
+  3: ["قبل از تصویب گرید و بازهٔ حقوق، شمول طرح طبقه‌بندی مشاغل و وضع آخرین طرح مصوب کارگاه را بررسی کنید (مواد ۴۸ و ۴۹). گرید داخلی اپ جایگزین طرح مصوب نیست."],
+  4: ["اضافه‌کاری، نوبت‌کاری، شب‌کاری و کار در روز تعطیل را از پاداش عملکرد جدا بررسی کنید. ملاک محاسبه و شرایط هر گروه را پیش از اجرا با منابع انسانی و حقوقی تطبیق دهید (مواد ۵۵ تا ۶۲). مزایای پایان کار، عیدی، بیمه و مالیات را با منابع معتبر و جداگانه بررسی کنید."],
+  5: ["پیش از تصویب سناریو، قرارداد، کارکرد، کف مزد و مزایا، بیمه و مالیات را برای گروه‌های مختلف بررسی کنید. موارد نامشخص را برای بررسی مالی و حقوقی ثبت کنید. آزمون جمع هزینه به‌تنهایی انطباق را ثابت نمی‌کند."]
+};
+function legalCheck(index) {
+  const lines=legalChecks[index];
+  if(!lines) return "";
+  return '<details class="panel phase-guide"><summary><strong>کنترل قانون کار و مقررات مرتبط</strong><span>چک‌لیست بررسی پیش از تصویب، نه تأیید حقوقی</span></summary>'+
+    '<div class="guide-content"><ul>'+lines.map(line=>'<li>'+esc(line)+'</li>').join("")+'</ul>'+
+    '<p class="guide-next">بخشنامهٔ جاری، شمول شرکت و تفسیر موارد خاص باید جداگانه تأیید شوند. این راهنما نرخ یا فرمول اپ را تغییر نمی‌دهد. <a href="https://www.ilo.org/dyn/natlex/natlex4.detail?p_isn=21843" target="_blank" rel="noopener noreferrer">متن مرجع قانون کار در NATLEX</a></p></div></details>';
+}
 function phaseGuide(index) {
   const guide=phaseGuides[index];
   if(!guide) return "";
@@ -417,7 +431,7 @@ function render() {
   if(page===-1) { byId("main").innerHTML=home(a); return; }
   const [title,owner,output]=phases[page];
   let pageBody=heading(title,output,'<span class="pill">'+owner+'</span>');
-  pageBody+=phaseGuide(page);
+  pageBody+=phaseGuide(page)+legalCheck(page);
   if(page===1) pageBody+=panel("ثبت دریافت و بررسی داده‌ها",decisionForm(page))+dataPage(a);
   else {
     pageBody+=panel("ثبت تصمیم‌ها و مستندات",decisionForm(page))

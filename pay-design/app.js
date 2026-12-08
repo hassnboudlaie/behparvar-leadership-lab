@@ -273,7 +273,11 @@ function home(a) {
     summary(a)+panel("پیشرفت پروژه",'<p>'+n(done)+' از '+n(phases.length)+' فاز تأیید شده است.</p><progress value="'+done+'" max="7" aria-label="پیشرفت پروژه"></progress>')+
     '<div class="grid">'+phases.map(([title,owner,output],i)=>'<section class="panel phase-card"><small>'+n(i+1)+' · '+esc(owner)+'</small><h2>'+title+'</h2><p>'+output+'</p><div class="actions">'+button("nav:"+i,"باز کردن فاز")+'</div></section>').join("")+'</div>';
 }
-function isDone(index) {return index===1?approved:Boolean(state.done[index])&&(index===0||approved);}
+function isDone(index) {
+  if(index===0) return Boolean(state.done[0]);
+  if(index===1) return approved;
+  return Boolean(state.done[0])&&approved&&phases.slice(2,index+1).every((_,offset)=>Boolean(state.done[offset+2]));
+}
 function approval(index) {
   return panel("تأیید خروجی فاز",'<p class="muted">پس از مرور خروجی با مسئول فاز، تصمیم و مبنای آن را ثبت کنید.</p>'+
     form("approval",paragraph("decision","یادداشت تأیید",state.done[index]||""),isDone(index)?"به‌روزرسانی تأیید":"ثبت تأیید فاز")+

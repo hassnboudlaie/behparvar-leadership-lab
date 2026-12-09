@@ -518,8 +518,12 @@ document.addEventListener("change",async event=>{
     state.intake[key]={...state.intake[key],[status?"status":"note"]:input.value};save();
   }
   if(job) {
-    if(input.value) state.jobGrades[job]=input.value; else delete state.jobGrades[job];
-    save();render();
+    const changed=(state.jobGrades[job]||"")!==input.value;
+    if(changed) {
+      if(input.value) state.jobGrades[job]=input.value; else delete state.jobGrades[job];
+      invalidateFrom(3);
+    }
+    save(changed&&state.stale[3]?"گرید شغل تغییر کرد. فاز ارزش‌گذاری و فازهای بعد را دوباره بررسی و تأیید کنید.":undefined);render();
   }
   if(file&&input.files[0]) {
     const picked=input.files[0];
@@ -583,8 +587,13 @@ document.addEventListener("submit",event=>{
   if(kind==="grade") {
     const min=Number(values.min),mid=Number(values.mid),max=Number(values.max);
     if(!(min<mid&&mid<max)) {notify("حداقل، میانه و حداکثر باید به ترتیب افزایشی باشند.");return;}
-    state.grades=state.grades.filter(row=>row.code!==values.code).concat({code:values.code,min,mid,max});
-    save("گرید ثبت شد.");
+    const previous=state.grades.find(row=>row.code===values.code);
+    const changed=!previous||previous.min!==min||previous.mid!==mid||previous.max!==max;
+    if(changed) {
+      state.grades=state.grades.filter(row=>row.code!==values.code).concat({code:values.code,min,mid,max});
+      invalidateFrom(3);
+    }
+    save(changed&&state.stale[3]?"گرید ثبت شد. فاز ارزش‌گذاری و فازهای بعد را دوباره بررسی و تأیید کنید.":"گرید ثبت شد.");
   }
   if(kind==="incentive") {
     const target=Number(values.target),threshold=Number(values.threshold),limit=Number(values.limit);

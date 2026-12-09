@@ -51,7 +51,7 @@ const money = value => n(value)+" تومان";
 const esc = value => String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const byId = id => document.getElementById(id);
 const stateKey = "behparvar-pay-design-v1";
-const fresh = () => ({notes:{},choices:{},intake:{},done:{},grades:[],jobGrades:{},incentives:[],scenarios:[]});
+const fresh = () => ({notes:{},choices:{},intake:{},done:{},stale:{},grades:[],jobGrades:{},incentives:[],scenarios:[]});
 let state = fresh();
 try { state = {...state,...JSON.parse(localStorage.getItem(stateKey)||"{}")}; } catch {}
 let data = {};
@@ -274,14 +274,17 @@ function home(a) {
     summary(a)+panel("پیشرفت پروژه",'<p>'+n(done)+' از '+n(phases.length)+' فاز تأیید شده است.</p><progress value="'+done+'" max="7" aria-label="پیشرفت پروژه"></progress>')+
     '<div class="grid">'+phases.map(([title,owner,output],i)=>'<section class="panel phase-card"><small>'+n(i+1)+' · '+esc(owner)+'</small><h2>'+title+'</h2><p>'+output+'</p><div class="actions">'+button("nav:"+i,"باز کردن فاز")+'</div></section>').join("")+'</div>';
 }
+function invalidateFrom(index) {
+  for(let i=index;i<phases.length;i++) if(state.done[i]) state.stale[i]=true;
+}
 function isDone(index) {
-  if(index===0) return Boolean(state.done[0]);
+  if(index===0) return Boolean(state.done[0])&&!state.stale[0];
   if(index===1) return approved;
-  return Boolean(state.done[0])&&approved&&phases.slice(2,index+1).every((_,offset)=>Boolean(state.done[offset+2]));
+  return isDone(0)&&approved&&phases.slice(2,index+1).every((_,offset)=>Boolean(state.done[offset+2])&&!state.stale[offset+2]);
 }
 function approval(index) {
   return panel("تأیید خروجی فاز",'<p class="muted">پس از مرور خروجی با مسئول فاز، تصمیم و مبنای آن را ثبت کنید.</p>'+
-    form("approval",paragraph("decision","یادداشت تأیید",state.done[index]||""),isDone(index)?"به‌روزرسانی تأیید":"ثبت تأیید فاز")+
+    (state.stale[index]?'<p class="notice">تأیید قبلی معتبر نیست؛ یادداشت قبلی حفظ شده است. خروجی را دوباره بررسی و تأیید کنید.</p>':"")+form("approval",paragraph("decision","یادداشت تأیید",state.done[index]||""),isDone(index)?"به‌روزرسانی تأیید":"ثبت تأیید فاز")+
     (isDone(index)?'<div class="actions">'+button("undo","بازگرداندن به وضعیت بررسی")+'</div>':""));
 }
 const phaseGuides = {
@@ -466,7 +469,7 @@ function loadDemo() {
   const demo=example();
   data=Object.fromEntries(Object.entries(demo).map(([key,value])=>[key,readRows(key,value)]));
   fileInfo=Object.fromEntries(Object.keys(data).map(key=>[key,"داده نمونه"]));
-  origin="demo"; approved=false; issueByFile={};reconciliation=analysis().total;
+  origin="demo"; invalidateFrom(2);save();approved=false; issueByFile={};reconciliation=analysis().total;
   go(1);notify("داده نمونه بارگذاری شد. جمع نمونه آماده تطبیق است.");
 }
 function exportReport() {
@@ -486,7 +489,7 @@ function exportReport() {
     intake:state.intake,grades:state.grades,incentives:state.incentives,scenarios:state.scenarios.map(row=>({...row,computedTotal:approved?a.total*(1+row.percent/100)+row.once:null}))};
   const lines=[report.title,"منبع داده: "+(origin==="demo"?"نمونه":origin==="upload"?"فایل‌های این نشست":"بدون داده"),
     "خط مبنا: "+(approved?"تأییدشده":"در حال بررسی"),"هزینه دوره"+(approved?"":" (موقت و تأییدنشده)")+": "+(a.rows.length?money(a.total):"فایل پرداخت در دسترس نیست"),"",
-    ...report.phases.flatMap((item,i)=>[n(i+1)+". "+item.title,"متولی: "+item.owner,"خروجی: "+item.output,"وضعیت: "+(item.approved?"تأیید شده":"در حال بررسی"),...decisionReportLines(i),...(item.decision?["تصمیم: "+item.decision]:[]),""]),
+    ...report.phases.flatMap((item,i)=>[n(i+1)+". "+item.title,"متولی: "+item.owner,"خروجی: "+item.output,"وضعیت: "+(item.approved?"تأیید شده":"در حال بررسی"),...decisionReportLines(i),...(item.decision?[(state.stale[i]?"یادداشت تأیید قبلی (نیازمند بازبینی): ":"تصمیم: ")+item.decision]:[]),""]),
     "مغایرت‌ها",...report.validation,"","گریدهای طراحی‌شده",...report.grades.map(row=>row.code+"، "+money(row.min)+" تا "+money(row.max)),
     "نمونه‌های پاداش",...report.incentives.map(row=>row.group+"، "+money(row.amount)),
     "سناریوها",...report.scenarios.map(row=>row.title+"، "+(row.computedTotal===null?"در انتظار خط مبنای تأییدشده":money(row.computedTotal)))];
@@ -501,10 +504,10 @@ document.addEventListener("click",event=>{
   if(name==="export") exportReport();
   if(name==="template") download("Behparvar-"+value+".csv","\uFEFF"+schemas[value].join(",")+"\n","text/csv;charset=utf-8");
   if(name==="sample" && Object.hasOwn(schemas,value)) download("Behparvar-demo-"+value+".csv","\uFEFF"+example()[value]+"\n","text/csv;charset=utf-8");
-  if(name==="undo") {delete state.done[page]; save("تأیید فاز برداشته شد.");render();}
+  if(name==="undo") {invalidateFrom(page); save("تأیید فاز و فازهای وابسته برداشته شد؛ یادداشت‌ها حفظ شدند.");render();}
   if(name==="clear" && window.confirm("فایل‌ها از حافظه این نشست خارج شوند؟")) {
     pendingFiles.clear();
-    data={};fileInfo={};issueByFile={};origin="";approved=false;reconciliation="";render();notify("داده‌های نشست خارج شدند.");
+    invalidateFrom(2);save();data={};fileInfo={};issueByFile={};origin="";approved=false;reconciliation="";render();notify("داده‌های نشست خارج شدند.");
   }
 });
 document.addEventListener("change",async event=>{
@@ -522,7 +525,7 @@ document.addEventListener("change",async event=>{
     const picked=input.files[0];
     const request={};
     pendingFiles.set(file,request);
-    approved=false;
+    invalidateFrom(2);save();approved=false;
     render();
     try {
       if(picked.size>12*1024*1024) throw Error("حجم فایل باید حداکثر ۱۲ مگابایت باشد.");
@@ -560,7 +563,8 @@ document.addEventListener("submit",event=>{
     if(!values.decision) {notify("برای تأیید، مبنای تصمیم را بنویسید.");return;}
     if(page>1&&(!approved||!isDone(0))) {notify("ابتدا تعریف پروژه و خط مبنا را تأیید کنید.");return;}
     if(page>1&&!isDone(page-1)) {notify("پیش از تأیید، خروجی فاز قبل را بررسی و ثبت کنید.");return;}
-    state.done[page]=values.decision;save("خروجی فاز تأیید شد.");
+    if(!isDone(page)||state.done[page]!==values.decision) invalidateFrom(page+1);
+    state.done[page]=values.decision;delete state.stale[page];save("خروجی فاز تأیید شد.");
   }
   if(kind==="baseline") {
     if(pendingFiles.size) {notify("صبر کنید تا خواندن فایل‌ها تمام شود.");return;}
@@ -568,7 +572,9 @@ document.addEventListener("submit",event=>{
     if(result.problems.length||Object.keys(issueByFile).length) {notify("ابتدا خطاهای داده را برطرف کنید.");return;}
     reconciliation=Number(values.finance_total);
     const difference=Math.abs(result.total-reconciliation);
+    const wasApproved=approved;
     approved=difference<0.01;
+    if(approved&&!wasApproved) {invalidateFrom(2);save("خط مبنا ذخیره شد؛ تأیید فازهای بعد باید بازبینی شود.");}
     const possibleUnitMismatch=!approved&&reconciliation>0&&result.total>0&&
       (Math.abs(reconciliation/10-result.total)<0.01||Math.abs(result.total/10-reconciliation)<0.01);
     notify(approved?"خط مبنای هزینه تأیید شد.":"جمع فایل با گزارش مالی اختلاف دارد. اختلاف: "+money(difference)+

@@ -601,14 +601,24 @@ document.addEventListener("submit",event=>{
     const ratio=Number(values.actual)/target*100;
     const rate=ratio<threshold?0:Math.min(ratio,limit);
     const row={...values,ratio,rate,amount:Number(values.reward)*rate/100};
-    state.incentives=state.incentives.filter(item=>item.group!==row.group).concat(row);
-    save("نمونه پاداش ثبت شد.");
+    const previous=state.incentives.find(item=>item.group===row.group);
+    const changed=!previous||["target","actual","threshold","limit","reward"].some(key=>Number(previous[key])!==Number(row[key]));
+    if(changed) {
+      state.incentives=state.incentives.filter(item=>item.group!==row.group).concat(row);
+      invalidateFrom(4);
+    }
+    save(changed&&state.stale[4]?"نمونه پاداش ثبت شد. فاز پاداش و فازهای بعد را دوباره بررسی و تأیید کنید.":"نمونه پاداش ثبت شد.");
   }
   if(kind==="scenario") {
     if(!approved||!values.title) {notify("خط مبنا و نام سناریو لازم است.");return;}
     const row={title:values.title,percent:Number(values.percent),once:Number(values.once)};
-    state.scenarios=state.scenarios.filter(item=>item.title!==row.title).concat(row);
-    save("سناریو ثبت شد.");
+    const previous=state.scenarios.find(item=>item.title===row.title);
+    const changed=!previous||previous.percent!==row.percent||previous.once!==row.once;
+    if(changed) {
+      state.scenarios=state.scenarios.filter(item=>item.title!==row.title).concat(row);
+      invalidateFrom(5);
+    }
+    save(changed&&state.stale[5]?"سناریو ثبت شد. فاز شبیه‌سازی و فاز استقرار را دوباره بررسی و تأیید کنید.":"سناریو ثبت شد.");
   }
   render();
 });

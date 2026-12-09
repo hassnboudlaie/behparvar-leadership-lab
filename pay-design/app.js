@@ -626,4 +626,11 @@ document.addEventListener("submit",event=>{
   }
   render();
 });
+// Reveal the complete focused button in the RTL mobile phase rail.
+byId("nav").addEventListener("focusin",event=>{
+  const target=event.target.closest("button"),rail=event.currentTarget;
+  if(!target||rail.scrollWidth<=rail.clientWidth)return;
+  const t=target.getBoundingClientRect(),r=rail.getBoundingClientRect();
+  if(t.left<r.left-.5||t.right>r.right+.5)target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
+});
 render();

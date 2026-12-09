@@ -36,3 +36,7 @@ label.choice-option{display:inline-flex;align-items:center;gap:.45rem;min-height
 
 .choice-option:has(input:checked){box-shadow:inset 0 0 0 1px var(--blue)}
 .hero .quiet:hover,.hero .quiet:focus-visible{background:rgba(255,255,255,.10)}
+
+/* Keep keyboard focus visible inside the horizontally scrolling mobile navigation. */
+aside nav button:focus-visible,.hero .quiet:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.hero .primary:focus-visible{outline:3px solid var(--nav);outline-offset:-4px}

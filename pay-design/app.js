@@ -411,7 +411,7 @@ function dataPage(a) {
       return ['<strong>'+title+'</strong><br><span class="muted">'+owner+'</span>',desc,use,
         '<label for="status-'+key+'">وضعیت '+title+'</label><select data-status="'+key+'" id="status-'+key+'" '+(schemas[key]&&data[key]?'disabled':'')+'>'+statuses.filter(item=>!schemas[key]||item!==statuses[4]||approved).map(item=>'<option '+(item===status?"selected":"")+'>'+item+'</option>').join("")+'</select>'+
         '<label for="tracking-'+key+'">یادداشت پیگیری</label><input id="tracking-'+key+'" data-tracking="'+key+'" value="'+esc(record.note||"")+'">'];
-    })))+
+    }),"جدول درخواست و پیگیری داده‌ها"))+
     panel("ورود فایل‌های ساختاریافته",'<p>برای هر ورودی، قالب را دانلود کنید و فایل را در اکسل با فرمت <bdi>CSV UTF-8</bdi> ذخیره کنید. ماه‌ها شمسی، ارقام فایل انگلیسی و مبالغ به تومان باشند. اگر خروجی مالی به ریال است، پیش از ورود، تمام ستون‌های مبلغ را بر ۱۰ تقسیم کنید. برای مثال، ۱۰۰٬۰۰۰ ریال برابر ۱۰٬۰۰۰ تومان است. با بستن یا تازه‌سازی صفحه، فایل‌ها و تأیید خط مبنا پاک می‌شوند؛ برای ادامه آن‌ها را دوباره وارد و تطبیق دهید. تصمیم‌ها و تنظیماتی که ذخیره کرده‌اید در همین مرورگر می‌مانند.</p>'+
       '<div class="notice">در نسخهٔ عمومی فقط از دادهٔ ساختگی استفاده کنید. دادهٔ واقعی حقوق، حتی اگر نام کارکنان حذف شده باشد، فقط در نسخهٔ محلی یا محیط خصوصیِ تأییدشده بررسی شود.</div>'+
       '<p>«قالب خالی» فقط سرستون‌ها را دارد. «دانلود نمونهٔ ساختگی» همان فایل تمرینی را می‌دهد تا قبل از آماده‌کردن فایل خود، ساختار آن را در اکسل ببینید.</p>'+
@@ -444,7 +444,7 @@ function gradePage(a) {
       table(["شغل","خانواده","گرید جاری","گرید پیشنهادی"],[...a.jobs.values()].map(job=>[
         esc(job.title),esc(job.family),esc(job.grade||"—"),'<select aria-label="گرید پیشنهادی '+esc(job.title)+'" data-job="'+esc(job.job_id)+'"><option value="">انتخاب گرید</option>'+state.grades.map(row=>'<option '+(state.jobGrades[job.job_id]===row.code?"selected ":"")+'value="'+esc(row.code)+'">'+esc(row.code)+'</option>').join("")+'</select>'
       ])):'<p class="muted">برای اتصال، فایل مشاغل و دست‌کم یک گرید لازم است.</p>')+
-    panel("جایگاه حقوق پایه در آخرین ماه",latest?table(["پایین‌تر از بازه","در بازه","بالاتر از بازه","بدون گرید پیشنهادی"],[[n(position.below),n(position.inside),n(position.above),n(position.unmapped)]]):'<p class="muted">ابتدا فایل ریز پرداخت را وارد کنید.</p>');
+    panel("جایگاه حقوق پایه در آخرین ماه",latest?table(["پایین‌تر از بازه","در بازه","بالاتر از بازه","بدون گرید پیشنهادی"],[[n(position.below),n(position.inside),n(position.above),n(position.unmapped)]],"جدول جایگاه حقوق پایه در آخرین ماه"):'<p class="muted">ابتدا فایل ریز پرداخت را وارد کنید.</p>');
 }
 function incentivePage() {
   return panel("آزمایش فرمول پاداش",'<p class="muted">این ماشین‌حساب برای شاخصی است که مقدار بیشتر آن مطلوب است. زیر آستانه، پاداش صفر است. از آستانه به بالا، نسبت عملکرد به هدف با سقف تعیین‌شده اعمال می‌شود.</p>'+

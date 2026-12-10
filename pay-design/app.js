@@ -270,7 +270,7 @@ function summary(a) {
 function home(a) {
   const done=phases.filter((_,index)=>isDone(index)).length;
   return heading("طراحی نظام جامع پرداخت به‌پرور","از صورت‌مسئله کسب‌وکار تا گرید شغلی، بازه حقوق و شبیه‌سازی هزینه. وضعیت هر فاز و داده موردنیاز آن را در یک مسیر دنبال کنید.",
-    '<div class="actions">'+button("nav:0","شروع طراحی","primary")+button("demo","مشاهده با دادهٔ نمونه","quiet")+"</div>")+
+    '<div class="actions">'+button("nav:0","شروع طراحی","primary")+button("demo","مشاهده با دادهٔ نمونه","quiet")+'</div><p class="muted">اگر پروژه‌ای را شروع کرده‌اید، دادهٔ نمونه را در پنجرهٔ خصوصی مرورگر امتحان کنید.</p>')+
     summary(a)+panel("پیشرفت پروژه",'<p>'+n(done)+' از '+n(phases.length)+' فاز تأیید شده است.</p><progress value="'+done+'" max="7" aria-label="پیشرفت پروژه"></progress>')+
     '<div class="grid">'+phases.map(([title,owner,output],i)=>'<section class="panel phase-card"><small>'+n(i+1)+' · '+esc(owner)+'</small><h2>'+title+'</h2><p>'+output+'</p><div class="actions">'+button("nav:"+i,"باز کردن فاز")+'</div></section>').join("")+'</div>';
 }

@@ -484,7 +484,12 @@ function render() {
 }
 function go(index) {page=index;render();byId("main").focus();window.scrollTo(0,0);}
 function loadDemo() {
-  if(origin==="upload"&&!window.confirm("داده‌های بارگذاری‌شده این نشست با داده نمونه جایگزین شوند؟")) return;
+  const hasSavedApprovals=phases.slice(2).some((_,offset)=>Boolean(state.done[offset+2])&&!state.stale[offset+2]);
+  const effects=[];
+  if(origin==="upload") effects.push("داده‌های بارگذاری‌شدهٔ این نشست جایگزین می‌شوند.");
+  if(pendingFiles.size) effects.push("خواندن فایل‌های در حال بارگذاری لغو می‌شود.");
+  if(approved||hasSavedApprovals) effects.push("خط مبنا و تأییدهای مراحل بعد باید دوباره بررسی شوند. یادداشت‌ها باقی می‌مانند.");
+  if(effects.length&&!window.confirm(effects.join("\n")+"\nدادهٔ نمونه بارگذاری شود؟")) return;
   pendingFiles.clear();
   const demo=example();
   data=Object.fromEntries(Object.entries(demo).map(([key,value])=>[key,readRows(key,value)]));

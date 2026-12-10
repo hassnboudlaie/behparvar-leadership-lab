@@ -549,7 +549,9 @@ document.addEventListener("change",async event=>{
       if(input.value) state.jobGrades[job]=input.value; else delete state.jobGrades[job];
       invalidateFrom(3);
     }
+    const restoreFocus=document.activeElement===input;
     save(changed&&state.stale[3]?"گرید شغل تغییر کرد. فاز ارزش‌گذاری و فازهای بعد را دوباره بررسی و تأیید کنید.":undefined);render();
+    if(restoreFocus) [...byId("main").querySelectorAll("select[data-job]")].find(node=>node.dataset.job===job)?.focus();
   }
   if(file&&input.files[0]) {
     const picked=input.files[0];

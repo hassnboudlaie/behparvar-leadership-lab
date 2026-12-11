@@ -59,6 +59,7 @@ let fileInfo = {};
 let origin = "";
 let approved = false;
 let reconciliation = "";
+let baselineWarning = "";
 let issueByFile = {};
 const pendingFiles = new Map();
 let page = -1;
@@ -441,7 +442,7 @@ function dataPage(a) {
       (a.problems.length?'<ul class="error">'+a.problems.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>':'<p class="pill">کنترل اتصال شناسه‌ها و پوشش ماه‌ها انجام شد.</p>')+
       (Object.keys(issueByFile).length?'<p class="error">برای تأیید، خطای فایل‌های بارگذاری‌شده را برطرف کنید.</p>':"")+
       (pendingFiles.size?'<p role="status">پس از خواندن فایل‌ها، می‌توانید خط مبنا را تطبیق دهید.</p>':"")+
-      (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(pendingFiles.size||a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینهٔ کارفرما طبق گزارش مالی، به تومان",reconciliation),"تطبیق و تأیید خط مبنا")))+
+      (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(baselineWarning?'<p id="baseline-warning" class="notice" tabindex="-1">'+esc(baselineWarning)+'</p>':"")+(pendingFiles.size||a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینهٔ کارفرما طبق گزارش مالی، به تومان",reconciliation),"تطبیق و تأیید خط مبنا")))+
     panel("گزارش وضع موجود",summary(a)+(a.grouped.size?'<p class="muted">اگر همهٔ ستون‌ها در صفحه جا نمی‌شوند، جدول را به پهلو بکشید یا پس از انتخاب آن با کلید تب، از کلیدهای جهت‌نما استفاده کنید.</p>':"")+table(["واحد و خانواده","تعداد افراد","حقوق پایه","فوق‌العاده ثابت","شیفت و اضافه‌کاری","پرداخت متغیر","مزایای نقدی","هزینه کارفرما"],
       [...a.grouped].map(([key,item])=>[esc(key),n(item.people.size),money(item.base),money(item.fixed),money(item.shift+item.overtime),money(item.incentive),money(item.benefits),money(item.cost)]),"جدول هزینهٔ پرداخت به تفکیک واحد و خانوادهٔ شغلی"));
 }
@@ -511,7 +512,7 @@ function loadDemo() {
   const demo=example();
   data=Object.fromEntries(Object.entries(demo).map(([key,value])=>[key,readRows(key,value)]));
   fileInfo=Object.fromEntries(Object.keys(data).map(key=>[key,"داده نمونه"]));
-  origin="demo"; invalidateFrom(2);save();approved=false; issueByFile={};reconciliation=analysis().total;
+  origin="demo"; invalidateFrom(2);save();approved=false; baselineWarning=""; issueByFile={};reconciliation=analysis().total;
   go(1);notify("داده نمونه بارگذاری شد. جمع نمونه آماده تطبیق است.");
 }
 function exportReport() {
@@ -549,7 +550,7 @@ document.addEventListener("click",event=>{
   if(name==="undo") {invalidateFrom(page); save("تأیید فاز و فازهای وابسته برداشته شد؛ یادداشت‌ها حفظ شدند.");render();}
   if(name==="clear" && window.confirm("فایل‌ها از حافظه این نشست خارج شوند؟")) {
     pendingFiles.clear();
-    invalidateFrom(2);save();data={};fileInfo={};issueByFile={};origin="";approved=false;reconciliation="";render();notify("داده‌های نشست خارج شدند.");
+    invalidateFrom(2);save();data={};fileInfo={};issueByFile={};origin="";approved=false;baselineWarning="";reconciliation="";render();notify("داده‌های نشست خارج شدند.");
   }
 });
 document.addEventListener("change",async event=>{
@@ -573,7 +574,7 @@ document.addEventListener("change",async event=>{
     const picked=input.files[0];
     const request={};
     pendingFiles.set(file,request);
-    invalidateFrom(2);save();approved=false;
+    invalidateFrom(2);save();approved=false;baselineWarning="";
     render();
     try {
       if(picked.size>12*1024*1024) throw Error("حجم فایل باید حداکثر ۱۲ مگابایت باشد.");
@@ -625,8 +626,10 @@ document.addEventListener("submit",event=>{
     if(approved&&!wasApproved) {invalidateFrom(2);save("خط مبنا ذخیره شد؛ تأیید فازهای بعد باید بازبینی شود.");}
     const possibleUnitMismatch=!approved&&reconciliation>0&&result.total>0&&
       (Math.abs(reconciliation/10-result.total)<0.01||Math.abs(result.total/10-reconciliation)<0.01);
-    notify(approved?"خط مبنای هزینه تأیید شد.":"جمع فایل با گزارش مالی اختلاف دارد. اختلاف: "+money(difference)+
-      (possibleUnitMismatch?" نسبت دو مبلغ ۱۰ به ۱ است؛ بررسی کنید هر دو به تومان باشند.":""));
+    baselineWarning=approved?"":"تطبیق انجام نشد. اختلاف: "+money(difference)+
+      ". مبلغ را برای همان افراد و همان دوره بررسی کنید."+
+      (possibleUnitMismatch?" نسبت دو مبلغ ۱۰ به ۱ است؛ بررسی کنید هر دو به تومان باشند.":"");
+    if(approved)notify("خط مبنای هزینه تأیید شد.");
   }
   if(kind==="grade") {
     const min=Number(values.min),mid=Number(values.mid),max=Number(values.max);
@@ -665,6 +668,7 @@ document.addEventListener("submit",event=>{
     save(changed&&state.stale[5]?"سناریو ثبت شد. فاز شبیه‌سازی و فاز استقرار را دوباره بررسی و تأیید کنید.":"سناریو ثبت شد.");
   }
   render();
+  if(kind==="baseline"&&baselineWarning) byId("baseline-warning")?.focus();
 });
 // Reveal the complete focused button in the RTL mobile phase rail.
 byId("nav").addEventListener("focusin",event=>{

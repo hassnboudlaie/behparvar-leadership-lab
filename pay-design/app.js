@@ -521,9 +521,15 @@ function incentivePage() {
       numeric("reward","پاداش هدف به تومان"),"محاسبه و ثبت")+
     table(["گروه یا شاخص","تحقق","ضریب پرداخت","پاداش نمونه"],state.incentives.map(row=>[esc(row.group),n(row.ratio)+"٪",n(row.rate)+"٪",money(row.amount)])));
 }
+function scenarioReviewText() {
+  if(!approved) return "هزینهٔ سناریوها تا تأیید خط مبنا قابل گزارش نیست.";
+  if(isDone(5)) return "فاز شبیه‌سازی تأیید شده است؛ این محاسبات مقایسه‌ای‌اند و به‌تنهایی مجوز اجرا یا تعیین سناریوی منتخب نیستند.";
+  if(state.stale[5]) return "فاز شبیه‌سازی پس از تغییرات نیازمند بازبینی است؛ از این ارقام برای اجرا استفاده نکنید.";
+  return "فاز شبیه‌سازی هنوز تأیید نشده است؛ از این ارقام فقط برای مقایسه استفاده کنید.";
+}
 function scenarioPage(a) {
   if(!approved) return panel("شبیه‌سازی هزینه",'<p>برای مقایسه هزینه‌ها ابتدا داده‌های پرداخت را اعتبارسنجی کنید و خط مبنا را در فاز دوم تأیید کنید.</p><div class="actions">'+button("nav:1","رفتن به تأیید خط مبنا")+'</div>');
-  return panel("مقایسه سناریوهای هزینه",'<p class="muted">درصد تغییر روی هزینه کارفرما در دوره مبنا اعمال می‌شود. هزینه یک‌باره جداگانه اضافه می‌شود.</p>'+
+  return panel("مقایسه سناریوهای هزینه",'<p class="notice">'+esc(scenarioReviewText())+'</p><p class="muted">درصد تغییر روی هزینه کارفرما در دوره مبنا اعمال می‌شود. هزینه یک‌باره جداگانه اضافه می‌شود.</p>'+
     form("scenario",field("title","نام سناریو","","text",'required maxlength="75"')+
       field("percent","تغییر هزینه دوره به درصد","","number",'required min="-100" step="any"')+
       numeric("once","هزینه یک‌باره",0),"محاسبه و ثبت")+
@@ -584,7 +590,7 @@ function exportReport() {
     ...report.phases.flatMap((item,i)=>[n(i+1)+". "+item.title,"متولی: "+item.owner,"خروجی: "+item.output,"وضعیت: "+(item.approved?"تأیید شده":"در حال بررسی"),...decisionReportLines(i),...(item.decision?[(state.stale[i]?"یادداشت تأیید قبلی (نیازمند بازبینی): ":"تصمیم: ")+item.decision]:[]),""]),
     "مغایرت‌ها",...report.validation,"","گریدهای طراحی‌شده",...report.grades.map(row=>row.code+"، "+money(row.min)+" تا "+money(row.max)),
     "نمونه‌های پاداش",...report.incentives.map(row=>row.group+"، "+money(row.amount)),
-    "سناریوها",...report.scenarios.map(row=>row.title+"، "+(row.computedTotal===null?"در انتظار خط مبنای تأییدشده":money(row.computedTotal)))];
+    "سناریوها",scenarioReviewText(),...report.scenarios.map(row=>row.title+"، "+(row.computedTotal===null?"در انتظار خط مبنای تأییدشده":money(row.computedTotal)))];
   download("Behparvar-Pay-Report.txt","\uFEFF"+lines.join("\n"));notify("گزارش تجمیعی آماده شد.");
 }
 document.addEventListener("click",event=>{

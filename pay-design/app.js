@@ -98,6 +98,24 @@ function parseCsv(input) {
   row.push(value.trim()); if(row.some(Boolean)) rows.push(row);
   return rows;
 }
+// Compare the current reconciliation rule in decimal units, not binary floats.
+// Imported money has at most two decimals; keep the finance field's extra precision.
+function baselineComparison(rows, input) {
+  const match=String(input).match(/^([+-]?)(\d*?)(?:\.(\d*))?(?:e([+-]?\d+))?$/i);
+  if(!match||!(match[2]||match[3])||!Number.isFinite(Number(input))||(match[1]==="-"&&/[1-9]/.test(match[2]+(match[3]||"")))) return null;
+  const fraction=match[3]||"", places=fraction.length-Number(match[4]||0);
+  // Avoid unbounded exponents from input; this covers normal and scientific notation.
+  if(!Number.isSafeInteger(places)||Math.abs(places)>1000) return null;
+  const scale=Math.max(2,places);
+  const total=rows.reduce((sum,row)=>sum+BigInt(row.employer_cost.toFixed(2).replace(".","")),0n)*10n**BigInt(scale-2);
+  const finance=BigInt((match[2]+fraction)||"0")*10n**BigInt(scale-places);
+  const limit=10n**BigInt(scale-2);
+  const abs=x=>x<0n?-x:x;
+  const delta=abs(total-finance);
+  return {matches:delta<limit,difference:Number(String(delta)+"e-"+scale),
+    possibleUnitMismatch:total>0n&&finance>0n&&
+      (abs(finance-total*10n)<limit*10n||abs(total-finance*10n)<limit*10n)};
+}
 function validMonth(value) {return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);}
 function monthIndex(value) {const [year,month]=value.split("-").map(Number);return year*12+month;}
 function readRows(kind, source) {
@@ -512,7 +530,7 @@ function loadDemo() {
   const demo=example();
   data=Object.fromEntries(Object.entries(demo).map(([key,value])=>[key,readRows(key,value)]));
   fileInfo=Object.fromEntries(Object.keys(data).map(key=>[key,"داده نمونه"]));
-  origin="demo"; invalidateFrom(2);save();approved=false; baselineWarning=""; issueByFile={};reconciliation=analysis().total;
+  origin="demo"; invalidateFrom(2);save();approved=false; baselineWarning=""; issueByFile={};reconciliation=String(analysis().total);
   go(1);notify("داده نمونه بارگذاری شد. جمع نمونه آماده تطبیق است.");
 }
 function exportReport() {
@@ -522,9 +540,9 @@ function exportReport() {
     if(pendingFiles.has(kind)) validation.push("فایل "+label+" هنوز در حال خواندن است؛ گزارش نتیجهٔ فایل جدید را ندارد.");
     else if(issueByFile[kind]) validation.push("فایل جدید "+label+" پذیرفته نشد"+(data[kind]?"؛ گزارش از آخرین فایل معتبر استفاده می‌کند.":"."));
   }
-  if(!approved&&!validation.length&&reconciliation!==""&&Number.isFinite(reconciliation)) {
-    const difference=Math.abs(a.total-reconciliation);
-    if(difference>=0.01) validation.push("اختلاف با گزارش مالی: "+money(difference)+".");
+  if(!approved&&!validation.length&&reconciliation!=="") {
+    const comparison=baselineComparison(a.rows,reconciliation);
+    if(comparison&&!comparison.matches) validation.push("اختلاف با گزارش مالی: "+money(comparison.difference)+".");
   }
   const report={title:"طراحی نظام جامع پرداخت به‌پرور",dataMode:origin||"بدون داده",baselineApproved:approved,
     period:a.months,headcount:a.people.size,employerCost:a.total,validation,
@@ -619,13 +637,13 @@ document.addEventListener("submit",event=>{
     if(pendingFiles.size) {notify("صبر کنید تا خواندن فایل‌ها تمام شود.");return;}
     const result=analysis();
     if(result.problems.length||Object.keys(issueByFile).length) {notify("ابتدا خطاهای داده را برطرف کنید.");return;}
-    reconciliation=Number(values.finance_total);
-    const difference=Math.abs(result.total-reconciliation);
+    const comparison=baselineComparison(result.rows,values.finance_total);
+    if(!comparison) {notify("جمع گزارش مالی را به‌صورت عدد معتبر و به تومان وارد کنید.");return;}
+    reconciliation=values.finance_total;
+    const {difference,possibleUnitMismatch}=comparison;
     const wasApproved=approved;
-    approved=difference<0.01;
+    approved=comparison.matches;
     if(approved&&!wasApproved) {invalidateFrom(2);save("خط مبنا ذخیره شد؛ تأیید فازهای بعد باید بازبینی شود.");}
-    const possibleUnitMismatch=!approved&&reconciliation>0&&result.total>0&&
-      (Math.abs(reconciliation/10-result.total)<0.01||Math.abs(result.total/10-reconciliation)<0.01);
     baselineWarning=approved?"":"تطبیق انجام نشد. اختلاف: "+money(difference)+
       ". مبلغ را برای همان افراد و همان دوره بررسی کنید."+
       (possibleUnitMismatch?" نسبت دو مبلغ ۱۰ به ۱ است؛ بررسی کنید هر دو به تومان باشند.":"");

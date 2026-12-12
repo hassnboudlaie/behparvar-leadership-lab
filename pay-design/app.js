@@ -646,11 +646,20 @@ document.addEventListener("submit",event=>{
   for(const key of Object.keys(values)) values[key]=values[key].trim();
   if(kind==="notes") {
     const fields=phases[page][3];
-    state.notes[page]=Object.fromEntries(fields.map(([key])=>[key,values[key]||""]));
-    if(page===0||page===1) {
-      state.choices[page]=Object.fromEntries(fields.map(([key])=>[key,submission.getAll(choiceName(key))]));
+    const nextNotes=Object.fromEntries(fields.map(([key])=>[key,values[key]||""]));
+    const nextChoices=page===0||page===1?Object.fromEntries(fields.map(([key])=>[key,submission.getAll(choiceName(key))])):null;
+    const changed=fields.some(([key])=>nextNotes[key]!==String(state.notes[page]?.[key]||"").trim()||
+      (nextChoices&&JSON.stringify([...nextChoices[key]].sort())!==JSON.stringify([...(state.choices[page]?.[key]||[])].sort())));
+    const recheck=changed&&page!==1&&isDone(page);
+    state.notes[page]=nextNotes;
+    if(nextChoices) state.choices[page]=nextChoices;
+    if(recheck) invalidateFrom(page);
+    save(recheck?"تصمیم‌ها ذخیره شد. این فاز و فازهای وابسته را دوباره بررسی و تأیید کنید.":page===0||page===1?"انتخاب‌ها و توضیحات ذخیره شد.":"ذخیره شد.");
+    if(recheck) {
+      const restoreFocus=event.target.contains(document.activeElement);
+      render();
+      if(restoreFocus) byId("main").querySelector('form[data-form="notes"] button')?.focus();
     }
-    save(page===0||page===1?"انتخاب‌ها و توضیحات ذخیره شد.":"ذخیره شد.");
     return;
   }
   if(kind==="approval") {

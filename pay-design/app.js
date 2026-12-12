@@ -52,8 +52,35 @@ const esc = value => String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<
 const byId = id => document.getElementById(id);
 const stateKey = "behparvar-pay-design-v1";
 const fresh = () => ({notes:{},choices:{},intake:{},done:{},stale:{},grades:[],jobGrades:{},incentives:[],scenarios:[]});
+const isRecord = value => Boolean(value)&&typeof value==="object"&&!Array.isArray(value);
 let state = fresh();
-try { state = {...state,...JSON.parse(localStorage.getItem(stateKey)||"{}")}; } catch {}
+let recoveryMessage = "";
+try {
+  const raw = localStorage.getItem(stateKey);
+  if(raw!==null) {
+    const saved = JSON.parse(raw);
+    let repaired = !isRecord(saved);
+    if(isRecord(saved)) {
+      for(const field of Object.keys(state)) {
+        if(!Object.hasOwn(saved,field)) continue;
+        const part = saved[field];
+        if(Array.isArray(state[field])) {
+          if(Array.isArray(part)) {
+            state[field]=part.filter(isRecord);
+            if(state[field].length!==part.length) repaired=true;
+          } else repaired=true;
+        } else if(isRecord(part)) state[field]=part;
+        else repaired=true;
+      }
+    }
+    if(repaired) {
+      for(const key of Object.keys(state.done)) state.stale[key]=true;
+      recoveryMessage="بخشی از پیشرفت ذخیره‌شده خوانده نشد. یادداشت‌های قابل‌خواندن باقی مانده‌اند؛ تأییدهای قبلی را دوباره بررسی کنید.";
+    }
+  }
+} catch {
+  recoveryMessage="پیشرفت ذخیره‌شده در این مرورگر خوانده نشد. نسخهٔ قبلی تا وقتی دوباره ذخیره نکنید، جایگزین نمی‌شود.";
+}
 let data = {};
 let fileInfo = {};
 let origin = "";
@@ -695,4 +722,8 @@ byId("nav").addEventListener("focusin",event=>{
   const t=target.getBoundingClientRect(),r=rail.getBoundingClientRect();
   if(t.left<r.left-.5||t.right>r.right+.5)target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
 });
+if(recoveryMessage) {
+  byId("state-recovery").textContent=recoveryMessage;
+  byId("state-recovery").hidden=false;
+}
 render();

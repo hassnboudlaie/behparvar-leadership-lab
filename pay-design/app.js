@@ -329,8 +329,18 @@ function isDone(index) {
   if(index===1) return approved;
   return isDone(0)&&approved&&phases.slice(2,index+1).every((_,offset)=>Boolean(state.done[offset+2])&&!state.stale[offset+2]);
 }
+function approvalBlock(index) {
+  if(index<2) return -1;
+  for(let prerequisite=0;prerequisite<index;prerequisite++) if(!isDone(prerequisite)) return prerequisite;
+  return -1;
+}
+function approvalBlockLabel(index) {return index===1?"تطبیق و تأیید خط مبنای هزینه":"تأیید «"+phases[index][0]+"»";}
 function approval(index) {
-  return panel("تأیید خروجی فاز",'<p class="muted">پس از مرور خروجی با مسئول فاز، تصمیم و مبنای آن را ثبت کنید.</p>'+
+  const block=approvalBlock(index);
+  if(block>=0) return panel("تأیید خروجی فاز",'<p class="notice">پیش‌نیاز: '+esc(approvalBlockLabel(block))+'</p>'+
+    '<div class="actions">'+button("nav:"+block,block===1?"رفتن به تطبیق خط مبنا":"باز کردن فاز "+n(block+1))+'</div>'+
+    (state.done[index]?'<details><summary>یادداشت تأیید قبلی</summary><p>'+esc(state.done[index])+'</p></details>':""));
+  return panel("تأیید خروجی فاز",
     (state.stale[index]?'<p class="notice">تأیید قبلی معتبر نیست؛ یادداشت قبلی حفظ شده است. خروجی را دوباره بررسی و تأیید کنید.</p>':"")+form("approval",paragraph("decision","یادداشت تأیید",state.done[index]||""),isDone(index)?"به‌روزرسانی تأیید":"ثبت تأیید فاز")+
     (isDone(index)?'<div class="actions">'+button("undo","بازگرداندن به وضعیت بررسی")+'</div>':""));
 }
@@ -675,8 +685,8 @@ document.addEventListener("submit",event=>{
   }
   if(kind==="approval") {
     if(!values.decision) {notify("برای تأیید، مبنای تصمیم را بنویسید.");return;}
-    if(page>1&&(!approved||!isDone(0))) {notify("ابتدا تعریف پروژه و خط مبنا را تأیید کنید.");return;}
-    if(page>1&&!isDone(page-1)) {notify("پیش از تأیید، خروجی فاز قبل را بررسی و ثبت کنید.");return;}
+    const block=approvalBlock(page);
+    if(block>=0) {notify("پیش‌نیاز: "+approvalBlockLabel(block));return;}
     if(!isDone(page)||state.done[page]!==values.decision) invalidateFrom(page+1);
     state.done[page]=values.decision;delete state.stale[page];save("خروجی فاز تأیید شد.");
   }

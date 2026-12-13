@@ -148,7 +148,8 @@ function monthIndex(value) {const [year,month]=value.split("-").map(Number);retu
 function readRows(kind, source) {
   const [head,...rows]=parseCsv(source);
   const keys=schemas[kind];
-  if(!head || head.join()!==keys.join() || !rows.length) throw Error("ستون‌ها یا ترتیب آن‌ها با قالب مطابقت ندارد، یا فایل فاقد داده است.");
+  if(!head || head.length!==keys.length || keys.some((key,i)=>head[i]!==key)) throw Error("سرستون‌ها یا ترتیب آن‌ها با قالب همین فایل یکی نیست. قالب خالی را دوباره دانلود کنید.");
+  if(!rows.length) throw Error("سرستون‌ها درست‌اند، اما فایل هیچ ردیف داده‌ای ندارد. داده‌ها را زیر سرستون‌ها وارد کنید.");
   const found=new Set();
   return rows.map((row,index)=>{
     const bad=message=>{throw Error("ردیف "+n(index+2)+"، "+message);};

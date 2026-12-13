@@ -604,7 +604,7 @@ function exportReport() {
     intake:state.intake,grades:state.grades,incentives:state.incentives,scenarios:state.scenarios.map(row=>({...row,computedTotal:approved?a.total*(1+row.percent/100)+row.once:null}))};
   const lines=[report.title,"منبع داده: "+(origin==="demo"?"نمونه":origin==="upload"?"فایل‌های این نشست":"بدون داده"),
     "خط مبنا: "+(approved?"تأییدشده":"در حال بررسی"),"هزینه دوره"+(approved?"":" (موقت و تأییدنشده)")+": "+(a.rows.length?money(a.total):"فایل پرداخت در دسترس نیست"),"",
-    ...report.phases.flatMap((item,i)=>[n(i+1)+". "+item.title,"متولی: "+item.owner,"خروجی: "+item.output,"وضعیت: "+(item.approved?"تأیید شده":"در حال بررسی"),...decisionReportLines(i),...(item.decision?[(state.stale[i]?"یادداشت تأیید قبلی (نیازمند بازبینی): ":"تصمیم: ")+item.decision]:[]),""]),
+    ...report.phases.flatMap((item,i)=>[n(i+1)+". "+item.title,"متولی: "+item.owner,"خروجی: "+item.output,"وضعیت: "+(item.approved?"تأیید شده":"در حال بررسی"),...decisionReportLines(i),...(item.decision?[(item.approved?"تصمیم: ":"یادداشت تأیید قبلی (نیازمند بازبینی): ")+item.decision]:[]),""]),
     "مغایرت‌ها",...report.validation,"","گریدهای طراحی‌شده",...report.grades.map(row=>row.code+"، "+money(row.min)+" تا "+money(row.max)),
     "نمونه‌های پاداش",...report.incentives.map(row=>row.group+"، "+money(row.amount)),
     "سناریوها",scenarioReviewText(),...report.scenarios.map(row=>row.title+"، "+(row.computedTotal===null?"در انتظار خط مبنای تأییدشده":money(row.computedTotal)))];

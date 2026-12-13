@@ -139,9 +139,8 @@ function baselineComparison(rows, input) {
   const limit=10n**BigInt(scale-2);
   const abs=x=>x<0n?-x:x;
   const delta=abs(total-finance);
-  return {matches:delta<limit,difference:Number(String(delta)+"e-"+scale),
-    possibleUnitMismatch:total>0n&&finance>0n&&
-      (abs(finance-total*10n)<limit*10n||abs(total-finance*10n)<limit*10n)};
+  const unitMismatch=total<=0n||finance<=0n?"":abs(finance-total*10n)<limit*10n?"finance":abs(total-finance*10n)<limit*10n?"file":"";
+  return {matches:delta<limit,difference:Number(String(delta)+"e-"+scale),unitMismatch};
 }
 function validMonth(value) {return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);}
 function monthIndex(value) {const [year,month]=value.split("-").map(Number);return year*12+month;}
@@ -697,14 +696,18 @@ document.addEventListener("submit",event=>{
     const comparison=baselineComparison(result.rows,values.finance_total);
     if(!comparison) {notify("جمع گزارش مالی را به‌صورت عدد معتبر و به تومان وارد کنید.");return;}
     reconciliation=values.finance_total;
-    const {difference,possibleUnitMismatch}=comparison;
+    const {difference,unitMismatch}=comparison;
     const wasApproved=approved;
     approved=comparison.matches;
-    if(approved&&!wasApproved) {invalidateFrom(2);save("خط مبنا ذخیره شد؛ تأیید فازهای بعد باید بازبینی شود.");}
+    if(approved!==wasApproved) {
+      invalidateFrom(2);
+      save(approved?"خط مبنا تأیید شد؛ فازهای بعد را بازبینی کنید.":"تأیید خط مبنا و فازهای بعد برداشته شد؛ یادداشت‌ها باقی ماندند.");
+    }
     baselineWarning=approved?"":"تطبیق انجام نشد. اختلاف: "+money(difference)+
-      ". مبلغ را برای همان افراد و همان دوره بررسی کنید."+
-      (possibleUnitMismatch?" نسبت دو مبلغ ۱۰ به ۱ است؛ بررسی کنید هر دو به تومان باشند.":"");
-    if(approved)notify("خط مبنای هزینه تأیید شد.");
+      (unitMismatch
+        ? ". "+(unitMismatch==="finance"?"جمع گزارش مالی":"جمع فایل پرداخت")+" حدود ۱۰ برابر مبلغ دیگر است. اول واحد مبلغ بزرگ‌تر را در منبع بررسی کنید؛ فقط اگر ریال است، آن را به تومان تبدیل کنید."
+        : ". مبلغ را برای همان افراد و همان دوره بررسی کنید.");
+    if(approved&&wasApproved)notify("خط مبنای هزینه تأیید شد.");
   }
   if(kind==="grade") {
     const min=Number(values.min),mid=Number(values.mid),max=Number(values.max);

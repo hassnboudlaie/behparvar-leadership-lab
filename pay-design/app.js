@@ -565,7 +565,14 @@ function render() {
   const next=page<phases.length-1?button("nav:"+(page+1),"فاز بعد","primary"):button("nav:-1","نمای کلی","primary");
   byId("main").innerHTML=pageBody+'<div class="actions">'+previous+next+'</div>';
 }
-function go(index) {page=index;render();byId("main").focus();window.scrollTo(0,0);}
+function go(index) {
+  page=index;
+  render();
+  const rail=byId("nav");
+  revealPhaseButton(rail,rail.querySelector('[aria-current="page"]'));
+  byId("main").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
 function loadDemo() {
   const hasSavedApprovals=phases.slice(2).some((_,offset)=>Boolean(state.done[offset+2])&&!state.stale[offset+2]);
   const effects=[];
@@ -748,12 +755,15 @@ document.addEventListener("submit",event=>{
   render();
   if(kind==="baseline"&&baselineWarning) byId("baseline-warning")?.focus();
 });
-// Reveal the complete focused button in the RTL mobile phase rail.
-byId("nav").addEventListener("focusin",event=>{
-  const target=event.target.closest("button"),rail=event.currentTarget;
+// Reveal the current or focused phase without scrolling the document.
+function revealPhaseButton(rail,target) {
   if(!target||rail.scrollWidth<=rail.clientWidth)return;
   const t=target.getBoundingClientRect(),r=rail.getBoundingClientRect();
-  if(t.left<r.left-.5||t.right>r.right+.5)target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
+  const delta=t.left<r.left?t.left-r.left:t.right>r.right?t.right-r.right:0;
+  if(delta)rail.scrollBy({left:delta,behavior:"instant"});
+}
+byId("nav").addEventListener("focusin",event=>{
+  revealPhaseButton(event.currentTarget,event.target.closest("button"));
 });
 if(recoveryMessage) {
   byId("state-recovery").textContent=recoveryMessage;

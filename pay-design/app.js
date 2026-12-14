@@ -606,8 +606,13 @@ function go(index) {
   render();
   const rail=byId("nav");
   revealPhaseButton(rail,rail.querySelector('[aria-current="page"]'));
-  byId("main").focus({preventScroll:true});
-  window.scrollTo(0,0);
+  const main=byId("main");
+  main.focus({preventScroll:true});
+  // Bring the new phase into view even when the start guide is expanded.
+  const heading=main.querySelector("h1");
+  const absoluteBottom=heading?heading.getBoundingClientRect().bottom+window.scrollY:0;
+  if(absoluteBottom>window.innerHeight*.65) main.scrollIntoView({block:"start",behavior:"instant"});
+  else window.scrollTo(0,0);
 }
 function loadDemo() {
   const hasSavedApprovals=phases.slice(2).some((_,offset)=>Boolean(state.done[offset+2])&&!state.stale[offset+2]);

@@ -73,6 +73,26 @@ try {
         else repaired=true;
       }
     }
+    // Keep readable choices and notes even if one stored answer is malformed.
+    for(const [phase,answers] of Object.entries(state.choices)) {
+      if(!isRecord(answers)) {
+        delete state.choices[phase];
+        repaired=true;
+        continue;
+      }
+      for(const [key,options] of Object.entries(answers)) {
+        if(!Array.isArray(options)) {
+          delete answers[key];
+          repaired=true;
+          continue;
+        }
+        const readable=options.filter(value=>typeof value==="string");
+        if(readable.length!==options.length) {
+          answers[key]=readable;
+          repaired=true;
+        }
+      }
+    }
     if(repaired) {
       for(const key of Object.keys(state.done)) state.stale[key]=true;
       recoveryMessage="بخشی از پیشرفت ذخیره‌شده خوانده نشد. یادداشت‌های قابل‌خواندن باقی مانده‌اند؛ تأییدهای قبلی را دوباره بررسی کنید.";

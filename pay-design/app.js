@@ -601,6 +601,18 @@ function render() {
   const next=page<phases.length-1?button("nav:"+(page+1),"فاز بعد","primary"):button("nav:-1","نمای کلی","primary");
   byId("main").innerHTML=pageBody+'<div class="actions">'+previous+next+'</div>';
 }
+function renderFileChange() {
+  const selector='form[data-form="notes"]';
+  const before=byId("main").querySelector(selector);
+  const draft=before?new FormData(before):null;
+  render();
+  const after=byId("main").querySelector(selector);
+  if(!draft||!after) return;
+  for(const field of after.querySelectorAll("textarea[name], input[type=checkbox][name]")) {
+    if(field.type==="checkbox") field.checked=draft.getAll(field.name).includes(field.value);
+    else if(draft.has(field.name)) field.value=draft.get(field.name);
+  }
+}
 function go(index) {
   page=index;
   render();
@@ -688,7 +700,7 @@ document.addEventListener("change",async event=>{
     const request={};
     pendingFiles.set(file,request);
     invalidateFrom(2);save();approved=false;baselineWarning="";
-    render();
+    renderFileChange();
     try {
       if(picked.size>12*1024*1024) throw Error("حجم فایل باید حداکثر ۱۲ مگابایت باشد.");
       const source=await picked.text();
@@ -701,7 +713,7 @@ document.addEventListener("change",async event=>{
       if(pendingFiles.get(file)!==request) return;
       issueByFile[file]=error.message;notify("فایل جدید پذیرفته نشد.");
     } finally {
-      if(pendingFiles.get(file)===request) {pendingFiles.delete(file);render();}
+      if(pendingFiles.get(file)===request) {pendingFiles.delete(file);renderFileChange();}
     }
   }
 });

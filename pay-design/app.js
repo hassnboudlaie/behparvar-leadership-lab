@@ -167,7 +167,13 @@ function monthIndex(value) {const [year,month]=value.split("-").map(Number);retu
 function readRows(kind, source) {
   const [head,...rows]=parseCsv(source);
   const keys=schemas[kind];
-  if(!head || head.length!==keys.length || keys.some((key,i)=>head[i]!==key)) throw Error("سرستون‌ها یا ترتیب آن‌ها با قالب همین فایل یکی نیست. قالب خالی را دوباره دانلود کنید.");
+  if(!head) throw Error("فایل خالی است. قالب همین بخش را دانلود کنید و داده‌ها را زیر سرستون‌ها بنویسید.");
+  const matches=columns=>head.length===columns.length && columns.every((key,i)=>head[i]===key);
+  if(!matches(keys)) {
+    const other=Object.keys(schemas).find(key=>key!==kind && matches(schemas[key]));
+    if(other) throw Error("این فایل برای «"+labels[other]+"» است. در این بخش فایل «"+labels[kind]+"» را انتخاب کنید.");
+    throw Error("سرستون‌ها یا ترتیب آن‌ها با قالب همین فایل یکی نیست. قالب خالی را دوباره دانلود کنید.");
+  }
   if(!rows.length) throw Error("سرستون‌ها درست‌اند، اما فایل هیچ ردیف داده‌ای ندارد. داده‌ها را زیر سرستون‌ها وارد کنید.");
   const found=new Set();
   return rows.map((row,index)=>{

@@ -822,8 +822,13 @@ document.addEventListener("submit",event=>{
     }
     save(changed&&state.stale[5]?"سناریو ثبت شد. فاز شبیه‌سازی و فاز استقرار را دوباره بررسی و تأیید کنید.":"سناریو ثبت شد.");
   }
+  const restoreSubmitFocus=event.target.contains(document.activeElement);
   render();
-  if(kind==="baseline"&&baselineWarning) byId("baseline-warning")?.focus();
+  if(kind==="baseline"&&baselineWarning) {
+    byId("baseline-warning")?.focus();
+  } else if(restoreSubmitFocus) {
+    byId("main").querySelector(`form[data-form="${kind}"] .actions button`)?.focus();
+  }
 });
 // Reveal the current or focused phase without scrolling the document.
 function revealPhaseButton(rail,target) {

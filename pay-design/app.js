@@ -607,22 +607,31 @@ function render() {
   const previous=page>0?button("nav:"+(page-1),"فاز قبل"):"";
   const next=page<phases.length-1?button("nav:"+(page+1),"فاز بعد","primary"):button("nav:-1","نمای کلی","primary");
   byId("main").innerHTML=pageBody+'<div class="actions">'+previous+next+'</div>';
+  restoreDecisionDraft();
 }
-function renderFileChange() {
-  const selector='form[data-form="notes"]';
-  const before=byId("main").querySelector(selector);
-  const draft=before?new FormData(before):null;
-  render();
-  const after=byId("main").querySelector(selector);
-  if(!draft||!after) return;
-  for(const field of after.querySelectorAll("textarea[name], input[type=checkbox][name]")) {
+const decisionDrafts = new Map();
+const decisionSelector = 'form[data-form="notes"]';
+function restoreDecisionDraft() {
+  const draft=decisionDrafts.get(page);
+  if(!draft) return;
+  for(const field of byId("main").querySelectorAll(decisionSelector+" textarea[name], "+decisionSelector+' input[type=checkbox][name]')) {
     if(field.type==="checkbox") field.checked=draft.getAll(field.name).includes(field.value);
     else if(draft.has(field.name)) field.value=draft.get(field.name);
   }
 }
+function rememberDecisionDraft(event) {
+  const field=event.target;
+  if(!field.matches('textarea[name], input[type=checkbox][name]')) return;
+  const form=field.closest(decisionSelector);
+  if(form) decisionDrafts.set(page,new FormData(form));
+}
+document.addEventListener("input",rememberDecisionDraft);
+document.addEventListener("change",rememberDecisionDraft);
 function go(index) {
+  const leavingDraft=index!==page&&decisionDrafts.has(page);
   page=index;
   render();
+  if(leavingDraft) notify("پیش‌نویس در همین صفحه می‌ماند. برای نگه‌داشتن پس از بستن یا تازه‌سازی، «ذخیره» را بزنید.");
   const rail=byId("nav");
   revealPhaseButton(rail,rail.querySelector('[aria-current="page"]'));
   const main=byId("main");
@@ -707,7 +716,7 @@ document.addEventListener("change",async event=>{
     const request={};
     pendingFiles.set(file,request);
     invalidateFrom(2);save();approved=false;baselineWarning="";
-    renderFileChange();
+    render();
     try {
       if(picked.size>12*1024*1024) throw Error("حجم فایل باید حداکثر ۱۲ مگابایت باشد.");
       const source=await picked.text();
@@ -720,7 +729,7 @@ document.addEventListener("change",async event=>{
       if(pendingFiles.get(file)!==request) return;
       issueByFile[file]=error.message;notify("فایل جدید پذیرفته نشد.");
     } finally {
-      if(pendingFiles.get(file)===request) {pendingFiles.delete(file);renderFileChange();}
+      if(pendingFiles.get(file)===request) {pendingFiles.delete(file);render();}
     }
   }
 });
@@ -738,6 +747,7 @@ document.addEventListener("submit",event=>{
     const changed=fields.some(([key])=>nextNotes[key]!==String(state.notes[page]?.[key]||"").trim()||
       (nextChoices&&JSON.stringify([...nextChoices[key]].sort())!==JSON.stringify([...(state.choices[page]?.[key]||[])].sort())));
     const recheck=changed&&page!==1&&isDone(page);
+    decisionDrafts.delete(page);
     state.notes[page]=nextNotes;
     if(nextChoices) state.choices[page]=nextChoices;
     if(recheck) invalidateFrom(page);

@@ -190,7 +190,7 @@ function readRows(kind, source) {
     if(kind==="pay") {
       if(!validMonth(obj.month)) bad("دوره باید به‌صورت YYYY-MM باشد.");
       for(const field of keys.slice(2)) {
-        if(!/^\d+(\.\d{1,2})?$/.test(obj[field])) bad("مبلغ «"+field+"» باید عدد غیرمنفی باشد.");
+        if(!/^\d+(\.\d{1,2})?$/.test(obj[field])) bad("مبلغ «"+field+"» را به تومان، با رقم انگلیسی، بدون جداکنندهٔ هزارگان و با حداکثر دو رقم اعشار وارد کنید؛ مثل 12000.50. مبلغ منفی پذیرفته نمی‌شود.");
         obj[field]=Number(obj[field]);
         if(!Number.isFinite(obj[field]) || obj[field]>1e12) bad("مبلغ خارج از دامنه قابل پردازش است.");
       }

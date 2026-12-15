@@ -129,16 +129,23 @@ function download(name, content, type="text/plain;charset=utf-8") {
 function parseCsv(input) {
   const source=input.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");
   const separator=source.split("\n",1)[0].includes(";")?";":",";
-  const rows=[]; let row=[], value="", quoted=false;
+  const rows=[]; let row=[], value="", quoted=false, closed=false, line=1;
   for(let i=0;i<source.length;i++) {
     const char=source[i];
-    if(char==='"') {
-      if(quoted && source[i+1]==='"') {value+='"'; i++;}
-      else if(value==="" || quoted) quoted=!quoted;
-      else throw Error("ساختار نقل‌قول در فایل صحیح نیست.");
-    } else if(!quoted && (char===separator || char==="\n")) {
-      row.push(value.trim()); value="";
-      if(char==="\n") {if(row.some(Boolean)) rows.push(row); row=[];}
+    if(quoted) {
+      if(char==='"' && source[i+1]==='"') {value+='"'; i++;}
+      else if(char==='"') {quoted=false;closed=true;}
+      else {value+=char;if(char==="\n") line++;}
+      continue;
+    }
+    if(char===separator || char==="\n") {
+      row.push(value.trim()); value=""; closed=false;
+      if(char==="\n") {if(row.some(Boolean)) rows.push(row); row=[]; line++;}
+    } else if(closed) {
+      if(char!==" " && char!=="\t") throw Error("سطر "+n(line)+" فایل: بعد از علامت نقل‌قول پایانی باید جداکنندهٔ ستون یا پایان سطر بیاید.");
+    } else if(char==='"') {
+      if(value!=="") throw Error("سطر "+n(line)+" فایل: ساختار نقل‌قول صحیح نیست.");
+      quoted=true;
     } else value+=char;
   }
   if(quoted) throw Error("نقل‌قول باز در فایل وجود دارد.");

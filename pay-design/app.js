@@ -580,6 +580,10 @@ function scenarioReviewText() {
   if(state.stale[5]) return "فاز شبیه‌سازی پس از تغییرات نیازمند بازبینی است؛ از این ارقام برای اجرا استفاده نکنید.";
   return "فاز شبیه‌سازی هنوز تأیید نشده است؛ از این ارقام فقط برای مقایسه استفاده کنید.";
 }
+function scenarioCosts(total, scenario) {
+  const recurring=total*(1+scenario.percent/100);
+  return {recurring,once:scenario.once,total:recurring+scenario.once};
+}
 function scenarioPage(a) {
   if(!approved) return panel("شبیه‌سازی هزینه",'<p>برای مقایسه هزینه‌ها ابتدا داده‌های پرداخت را اعتبارسنجی کنید و خط مبنا را در فاز دوم تأیید کنید.</p><div class="actions">'+button("nav:1","رفتن به تأیید خط مبنا")+'</div>');
   return panel("مقایسه سناریوهای هزینه",'<p class="notice">'+esc(scenarioReviewText())+'</p><p class="muted">درصد تغییر روی هزینه کارفرما در دوره مبنا اعمال می‌شود. هزینه یک‌باره جداگانه اضافه می‌شود.</p>'+
@@ -587,8 +591,8 @@ function scenarioPage(a) {
       field("percent","تغییر هزینه دوره به درصد","","number",'required min="-100" step="any"')+
       numeric("once","هزینه یک‌باره",0),"محاسبه و ثبت")+
     table(["سناریو","هزینه دوره پس از تغییر","هزینه یک‌باره","جمع"],state.scenarios.map(row=>{
-      const recurring=a.total*(1+row.percent/100);
-      return [esc(row.title),money(recurring),money(row.once),money(recurring+row.once)];
+      const cost=scenarioCosts(a.total,row);
+      return [esc(row.title),money(cost.recurring),money(cost.once),money(cost.total)];
     })));
 }
 function render() {
@@ -670,13 +674,19 @@ function exportReport() {
   const report={title:"طراحی نظام جامع پرداخت به‌پرور",dataMode:origin||"بدون داده",baselineApproved:approved,
     period:a.months,headcount:a.people.size,employerCost:a.total,validation,
     phases:phases.map(([title,owner,output],i)=>({title,owner,output,approved:isDone(i),decision:state.done[i]||""})),
-    intake:state.intake,grades:state.grades,incentives:state.incentives,scenarios:state.scenarios.map(row=>({...row,computedTotal:approved?a.total*(1+row.percent/100)+row.once:null}))};
+    intake:state.intake,grades:state.grades,incentives:state.incentives,scenarios:state.scenarios.map(row=>({...row,cost:approved?scenarioCosts(a.total,row):null}))};
   const lines=[report.title,"منبع داده: "+(origin==="demo"?"نمونه":origin==="upload"?"فایل‌های این نشست":"بدون داده"),
-    "خط مبنا: "+(approved?"تأییدشده":"در حال بررسی"),"هزینه دوره"+(approved?"":" (موقت و تأییدنشده)")+": "+(a.rows.length?money(a.total):"فایل پرداخت در دسترس نیست"),"",
+    "خط مبنا: "+(approved?"تأییدشده":"در حال بررسی"),
+    "ماه‌های دادهٔ مبنا: "+(report.period.length?report.period.join("، "):"فایل پرداخت در دسترس نیست"),
+    "هزینه دوره"+(approved?"":" (موقت و تأییدنشده)")+": "+(a.rows.length?money(a.total):"فایل پرداخت در دسترس نیست"),"",
     ...report.phases.flatMap((item,i)=>[n(i+1)+". "+item.title,"متولی: "+item.owner,"خروجی: "+item.output,"وضعیت: "+(item.approved?"تأیید شده":"در حال بررسی"),...decisionReportLines(i),...(item.decision?[(item.approved?"تصمیم: ":"یادداشت تأیید قبلی (نیازمند بازبینی): ")+item.decision]:[]),""]),
     "مغایرت‌ها",...report.validation,"","گریدهای طراحی‌شده",...report.grades.map(row=>row.code+"، "+money(row.min)+" تا "+money(row.max)),
     "نمونه‌های پاداش",...report.incentives.map(row=>row.group+"، "+money(row.amount)),
-    "سناریوها",scenarioReviewText(),...report.scenarios.map(row=>row.title+"، "+(row.computedTotal===null?"در انتظار خط مبنای تأییدشده":money(row.computedTotal)))];
+    "سناریوها",scenarioReviewText(),...report.scenarios.flatMap(row=>[row.title,...(row.cost?[
+      "هزینهٔ دوره پس از تغییر: "+money(row.cost.recurring),
+      "هزینهٔ یک‌باره: "+money(row.cost.once),
+      "جمع با هزینهٔ یک‌باره: "+money(row.cost.total)
+    ]:["در انتظار خط مبنای تأییدشده"]),""])];
   download("Behparvar-Pay-Report.txt","\uFEFF"+lines.join("\n"));notify("گزارش تجمیعی آماده شد.");
 }
 document.addEventListener("click",event=>{

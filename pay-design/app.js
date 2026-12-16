@@ -205,6 +205,12 @@ function readRows(kind, source) {
     return obj;
   });
 }
+// Identify a few data records without copying identifiers or pay values into the report.
+function linkIssues(records,invalid) {
+  let count=0;const examples=[];
+  records.forEach((record,index)=>{if(!invalid(record))return;count++;if(examples.length<3)examples.push(n(index+1));});
+  return {count,where:examples.length?" (ردیف‌های داده، بدون سرستون: "+examples.join("، ")+(count>examples.length?" و موارد دیگر":"")+")":""};
+}
 function analysis() {
   const jobs=new Map((data.jobs||[]).map(row=>[row.job_id,row]));
   const people=new Map((data.people||[]).map(row=>[row.employee_id,row]));
@@ -213,12 +219,12 @@ function analysis() {
   const problems=[];
   for(const [kind,name] of Object.entries(labels)) if(!data[kind]) problems.push("فایل "+name+" دریافت نشده است.");
   if(data.jobs && data.people) {
-    const orphan=[...people.values()].filter(row=>!jobs.has(row.job_id)).length;
-    if(orphan) problems.push(n(orphan)+" نفر به کد شغل معتبر متصل نیستند.");
+    const orphan=linkIssues(data.people,row=>!jobs.has(row.job_id));
+    if(orphan.count) problems.push(n(orphan.count)+" نفر به کد شغل معتبر متصل نیستند. فایل کارکنان"+orphan.where+"؛ کد شغل را با فایل مشاغل تطبیق دهید.");
   }
   if(data.people && data.pay) {
-    const orphan=rows.filter(row=>!people.has(row.employee_id)).length;
-    if(orphan) problems.push(n(orphan)+" ردیف پرداخت شناسه کارمند معتبر ندارد.");
+    const orphan=linkIssues(rows,row=>!people.has(row.employee_id));
+    if(orphan.count) problems.push(n(orphan.count)+" ردیف پرداخت شناسه کارمند معتبر ندارد. فایل ریز پرداخت"+orphan.where+"؛ شناسه را با فایل کارکنان تطبیق دهید.");
     const paid=new Set(rows.map(row=>row.employee_id+"|"+row.month));
     const active=(person,month)=>person && month>=person.start_month && (!person.end_month||month<=person.end_month);
     const missing=[...people.values()].reduce((sum,person)=>sum+months.filter(month=>active(person,month)&&!paid.has(person.employee_id+"|"+month)).length,0);

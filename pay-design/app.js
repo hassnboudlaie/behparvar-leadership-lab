@@ -686,8 +686,12 @@ function loadDemo() {
   go(1);notify("داده نمونه بارگذاری شد. جمع نمونه آماده تطبیق است.");
 }
 function exportReport() {
+  const draftPhases=[...decisionDrafts.keys()].sort((a,b)=>a-b).map(index=>"فاز "+n(index+1)+"، "+phases[index][0]);
+  const draftNotice=draftPhases.length?"پیش‌نویس ذخیره‌نشده در "+draftPhases.join("؛ ")+" در این گزارش نیامده است.":"";
+  if(draftNotice&&!window.confirm(draftNotice+"\nبرای افزودن این تغییرات، گزارش را لغو کنید و در همان فاز «ذخیره» را بزنید. گزارشِ نسخهٔ ذخیره‌شده را می‌خواهید؟")) return;
   const a=analysis();
   const validation=[...a.problems];
+  if(draftNotice) validation.unshift(draftNotice);
   for(const [kind,label] of Object.entries(labels)) {
     if(pendingFiles.has(kind)) validation.push("فایل "+label+" هنوز در حال خواندن است؛ گزارش نتیجهٔ فایل جدید را ندارد.");
     else if(issueByFile[kind]) validation.push("فایل جدید "+label+" پذیرفته نشد"+(data[kind]?"؛ گزارش از آخرین فایل معتبر استفاده می‌کند.":"."));

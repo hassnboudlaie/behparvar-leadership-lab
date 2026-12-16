@@ -615,8 +615,15 @@ function scenarioPage(a) {
 }
 function render() {
   const a=analysis();
-  byId("nav").innerHTML=[[-1,"نمای کلی"],...phases.map(([title],index)=>[index,title])].map(([index,title])=>
-    '<button data-action="nav:'+index+'" '+(index===page?'aria-current="page"':'')+'><span class="step-icon" aria-hidden="true">'+(index===-1?"⌂":isDone(index)?"✓":n(index+1))+'</span>'+title+'</button>').join("");
+  byId("nav").innerHTML=[[-1,"نمای کلی"],...phases.map(([title],index)=>[index,title])].map(([index,title])=>{
+    const current=index===page?' aria-current="page"':'';
+    const done=index>=0&&isDone(index);
+    const review=index>=0&&!done&&Boolean(state.done[index]);
+    const status=done?"تأیید شده":review?"نیازمند بازبینی":"هنوز تأیید نشده";
+    const label=index<0?"":' title="'+status+'" aria-label="'+esc(title+"، فاز "+n(index+1)+"، "+status)+'"';
+    const icon=index<0?"⌂":done?"✓":review?"↻":n(index+1);
+    return '<button data-action="nav:'+index+'"'+current+label+'><span class="step-icon" aria-hidden="true">'+icon+'</span>'+esc(title)+'</button>';
+  }).join("");
   if(page===-1) { byId("main").innerHTML=home(a); return; }
   const [title,owner,output]=phases[page];
   let pageBody=heading(title,output,'<span class="pill">'+owner+'</span>');

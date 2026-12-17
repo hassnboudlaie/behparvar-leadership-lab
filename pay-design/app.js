@@ -179,7 +179,10 @@ function readRows(kind, source) {
   if(!matches(keys)) {
     const other=Object.keys(schemas).find(key=>key!==kind && matches(schemas[key]));
     if(other) throw Error("این فایل برای «"+labels[other]+"» است. در این بخش فایل «"+labels[kind]+"» را انتخاب کنید.");
-    throw Error("سرستون‌ها یا ترتیب آن‌ها با قالب همین فایل یکی نیست. قالب خالی را دوباره دانلود کنید.");
+    const mismatch=keys.findIndex((key,i)=>head[i]!==key);
+    const count=head.length!==keys.length?"این فایل "+n(head.length)+" ستون دارد؛ قالب «"+labels[kind]+"» باید "+n(keys.length)+" ستون داشته باشد. ":"";
+    const hint=mismatch===-1?"ستون‌های اضافه را بعد از ستون "+n(keys.length)+" بردارید.":"نخستین اختلاف در ستون "+n(mismatch+1)+" است؛ سرستون این ستون باید «"+keys[mismatch]+"» باشد.";
+    throw Error((count+hint+" قالب خالی همین بخش را مبنا قرار دهید.").trim());
   }
   if(!rows.length) throw Error("سرستون‌ها درست‌اند، اما فایل هیچ ردیف داده‌ای ندارد. داده‌ها را زیر سرستون‌ها وارد کنید.");
   const found=new Set();

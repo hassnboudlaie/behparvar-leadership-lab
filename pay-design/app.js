@@ -355,10 +355,13 @@ function summary(a) {
 function home(a) {
   const done=phases.filter((_,index)=>isDone(index)).length;
   const next=phases.findIndex((_,index)=>!isDone(index));
+  const definitionInProgress=Boolean(state.done[0])||Object.values(state.notes[0]||{}).some(Boolean)||Object.values(state.choices[0]||{}).some(items=>Array.isArray(items)&&items.length);
+  const restoreBaseline=next===1&&!origin&&phases.slice(2).some((_,offset)=>Boolean(state.done[offset+2]));
   const nextAction=next<0?button("export","دریافت گزارش پروژه","primary"):
-    button("nav:"+next,next===0?"شروع طراحی":"ادامه: "+phases[next][0],"primary");
+    button("nav:"+next,restoreBaseline?"بارگذاری دوباره و تطبیق خط مبنا":next===0&&!definitionInProgress?"شروع طراحی":"ادامه: "+phases[next][0],"primary");
+  const resumeHelp=restoreBaseline?'<p class="notice">یادداشت‌های قبلی باقی‌اند. فایل‌های پرداخت در مرورگر ذخیره نشده‌اند؛ ابتدا فایل‌ها را در محیط خصوصیِ تأییدشده دوباره وارد و جمع هزینه را با گزارش مالی تطبیق دهید.</p>':"";
   return heading("طراحی نظام جامع پرداخت به‌پرور","از صورت‌مسئله کسب‌وکار تا گرید شغلی، بازه حقوق و شبیه‌سازی هزینه. وضعیت هر فاز و داده موردنیاز آن را در یک مسیر دنبال کنید.",
-    '<div class="actions">'+nextAction+button("demo","مشاهده با دادهٔ نمونه","quiet")+'</div><p class="muted">اگر پروژه‌ای را شروع کرده‌اید، دادهٔ نمونه را در پنجرهٔ خصوصی مرورگر امتحان کنید.</p>')+
+    '<div class="actions">'+nextAction+button("demo","مشاهده با دادهٔ نمونه","quiet")+'</div>'+resumeHelp+'<p class="muted">اگر پروژه‌ای را شروع کرده‌اید، دادهٔ نمونه را در پنجرهٔ خصوصی مرورگر امتحان کنید.</p>')+
     summary(a)+panel("پیشرفت پروژه",'<p>'+n(done)+' از '+n(phases.length)+' فاز تأیید شده است.</p><progress value="'+done+'" max="7" aria-label="پیشرفت پروژه"></progress>')+
     '<div class="grid">'+phases.map(([title,owner,output],i)=>'<section class="panel phase-card"><small>'+n(i+1)+' · '+esc(owner)+'</small><h2>'+title+'</h2><p>'+output+'</p><div class="actions">'+button("nav:"+i,"باز کردن فاز")+'</div></section>').join("")+'</div>';
 }

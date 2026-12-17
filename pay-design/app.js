@@ -635,9 +635,10 @@ function render() {
     const done=index>=0&&isDone(index);
     const review=index>=0&&!done&&Boolean(state.done[index]);
     const status=done?"تأیید شده":review?"نیازمند بازبینی":"هنوز تأیید نشده";
-    const label=index<0?"":' title="'+status+'" aria-label="'+esc(title+"، فاز "+n(index+1)+"، "+status)+'"';
+    const label=index<0?"":' title="'+status+'" aria-describedby="phase-status-'+index+'"';
     const icon=index<0?"⌂":done?"✓":review?"↻":n(index+1);
-    return '<button data-action="nav:'+index+'"'+current+label+'><span class="step-icon" aria-hidden="true">'+icon+'</span>'+esc(title)+'</button>';
+    const explanation=index<0?"":'<span hidden id="phase-status-'+index+'">'+esc("فاز "+n(index+1)+"، "+status)+'</span>';
+    return '<button data-action="nav:'+index+'"'+current+label+'><span class="step-icon" aria-hidden="true">'+icon+'</span>'+esc(title)+explanation+'</button>';
   }).join("");
   if(page===-1) { byId("main").innerHTML=home(a); return; }
   const [title,owner,output]=phases[page];

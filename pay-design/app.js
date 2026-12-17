@@ -117,8 +117,17 @@ function notify(message) {
   toastTimer=setTimeout(()=>byId("toast").textContent="",4500);
 }
 function save(message="ذخیره شد.") {
-  try { localStorage.setItem(stateKey,JSON.stringify(state)); notify(message); }
-  catch { notify("ذخیره در مرورگر در دسترس نیست. اطلاعات این نشست را می‌توانید خروجی بگیرید."); }
+  try {
+    localStorage.setItem(stateKey,JSON.stringify(state));
+    decisionSaveBlocked=false;
+    syncDecisionExitGuard();
+    notify(message);
+    return true;
+  }
+  catch {
+    notify("ذخیره در مرورگر در دسترس نیست. اطلاعات این نشست را می‌توانید خروجی بگیرید.");
+    return false;
+  }
 }
 function download(name, content, type="text/plain;charset=utf-8") {
   const url=URL.createObjectURL(new Blob([content],{type}));
@@ -645,6 +654,23 @@ function render() {
   restoreDecisionDraft();
 }
 const decisionDrafts = new Map();
+let decisionSaveBlocked = false;
+function warnAboutDecisionExit(event) {
+  event.preventDefault();
+  event.returnValue="";
+}
+function syncDecisionExitGuard() {
+  if(decisionDrafts.size||decisionSaveBlocked) window.addEventListener("beforeunload",warnAboutDecisionExit);
+  else window.removeEventListener("beforeunload",warnAboutDecisionExit);
+}
+function decisionHasChanges(index,submission) {
+  return phases[index][3].some(([key])=>{
+    const note=String(submission.get(key)||"").trim();
+    if(note!==String(state.notes[index]?.[key]||"").trim()) return true;
+    return index<2&&JSON.stringify(submission.getAll(choiceName(key)).sort())!==
+      JSON.stringify([...(state.choices[index]?.[key]||[])].sort());
+  });
+}
 const decisionSelector = 'form[data-form="notes"]';
 function restoreDecisionDraft() {
   const draft=decisionDrafts.get(page);
@@ -658,7 +684,11 @@ function rememberDecisionDraft(event) {
   const field=event.target;
   if(!field.matches('textarea[name], input[type=checkbox][name]')) return;
   const form=field.closest(decisionSelector);
-  if(form) decisionDrafts.set(page,new FormData(form));
+  if(!form) return;
+  const draft=new FormData(form);
+  if(decisionHasChanges(page,draft)) decisionDrafts.set(page,draft);
+  else decisionDrafts.delete(page);
+  syncDecisionExitGuard();
 }
 document.addEventListener("input",rememberDecisionDraft);
 document.addEventListener("change",rememberDecisionDraft);
@@ -789,14 +819,16 @@ document.addEventListener("submit",event=>{
     const fields=phases[page][3];
     const nextNotes=Object.fromEntries(fields.map(([key])=>[key,values[key]||""]));
     const nextChoices=page===0||page===1?Object.fromEntries(fields.map(([key])=>[key,submission.getAll(choiceName(key))])):null;
-    const changed=fields.some(([key])=>nextNotes[key]!==String(state.notes[page]?.[key]||"").trim()||
-      (nextChoices&&JSON.stringify([...nextChoices[key]].sort())!==JSON.stringify([...(state.choices[page]?.[key]||[])].sort())));
+    const changed=decisionHasChanges(page,submission);
     const recheck=changed&&page!==1&&isDone(page);
     decisionDrafts.delete(page);
     state.notes[page]=nextNotes;
     if(nextChoices) state.choices[page]=nextChoices;
     if(recheck) invalidateFrom(page);
-    save(recheck?"تصمیم‌ها ذخیره شد. این فاز و فازهای وابسته را دوباره بررسی و تأیید کنید.":page===0||page===1?"انتخاب‌ها و توضیحات ذخیره شد.":"ذخیره شد.");
+    if(!save(recheck?"تصمیم‌ها ذخیره شد. این فاز و فازهای وابسته را دوباره بررسی و تأیید کنید.":page===0||page===1?"انتخاب‌ها و توضیحات ذخیره شد.":"ذخیره شد.")) {
+      decisionSaveBlocked=decisionSaveBlocked||changed;
+      syncDecisionExitGuard();
+    }
     if(recheck) {
       const restoreFocus=event.target.contains(document.activeElement);
       render();

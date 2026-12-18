@@ -277,9 +277,19 @@ function example() {
 const button=(action,label,cls="secondary")=>'<button type="button" class="'+cls+'" data-action="'+action+'">'+label+'</button>';
 const heading=(title,body,extra="")=>'<section class="hero"><h1>'+title+'</h1><p>'+body+'</p>'+extra+'</section>';
 const panel=(title,body)=>'<section class="panel"><h2>'+title+'</h2>'+body+'</section>';
-function table(head,rows,scrollLabel="") {
+const tableResize = new ResizeObserver(entries=>{
+  for(const {target} of entries) syncTableScroll(target);
+});
+function syncTableScroll(wrap) {
+  const overflow=wrap.scrollWidth>wrap.clientWidth+1;
+  wrap.previousElementSibling.hidden=!overflow;
+  if(overflow) wrap.tabIndex=0;
+  else wrap.removeAttribute("tabindex");
+}
+function table(head,rows,scrollLabel) {
   if(!rows.length) return '<p class="muted">هنوز داده‌ای برای نمایش وجود ندارد.</p>';
-  return '<div class="table-wrap"'+(scrollLabel?' tabindex="0" role="region" aria-label="'+esc(scrollLabel)+'"':"")+'><table><thead><tr>'+head.map(item=>'<th scope="col">'+item+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(item=>'<td>'+item+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  return '<p class="muted table-scroll-note" hidden>برای دیدن ستون‌های بیشتر، جدول را به پهلو بکشید یا با کلیدهای جهت‌نما حرکت کنید.</p>'+
+    '<div class="table-wrap" role="region" aria-label="'+esc(scrollLabel)+'"><table><thead><tr>'+head.map(item=>'<th scope="col">'+item+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(item=>'<td>'+item+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
 }
 const field=(key,label,value="",type="text",attributes="")=>'<div><label for="'+key+'">'+label+'</label><input id="'+key+'" name="'+key+'" type="'+type+'" value="'+esc(value)+'" '+attributes+'></div>';
 const numeric=(key,label,value="",extra="")=>field(key,label,value,"number",'min="0" step="any" required '+extra);
@@ -582,7 +592,7 @@ function dataPage(a) {
       (Object.keys(issueByFile).length?'<p class="error">برای تأیید، خطای فایل‌های بارگذاری‌شده را برطرف کنید.</p>':"")+
       (pendingFiles.size?'<p role="status">پس از خواندن فایل‌ها، می‌توانید خط مبنا را تطبیق دهید.</p>':"")+
       (approved?'<p class="pill">خط مبنا تأیید شد.</p>':"")+(baselineWarning?'<p id="baseline-warning" class="notice" tabindex="-1">'+esc(baselineWarning)+'</p>':"")+(pendingFiles.size||a.problems.length||Object.keys(issueByFile).length?"":form("baseline",numeric("finance_total","جمع هزینهٔ کارفرما طبق گزارش مالی، به تومان",reconciliation,'aria-describedby="baseline-unit-note"')+'<p id="baseline-unit-note" class="muted">واحد هر دو منبع را جدا چک کنید: برابری دو مبلغ، تومانی بودنشان را ثابت نمی‌کند.</p>',"تطبیق و تأیید خط مبنا")))+
-    panel("گزارش وضع موجود",summary(a)+(a.grouped.size?'<p class="muted">اگر همهٔ ستون‌ها در صفحه جا نمی‌شوند، جدول را به پهلو بکشید یا پس از انتخاب آن با کلید تب، از کلیدهای جهت‌نما استفاده کنید.</p>':"")+table(["واحد و خانواده","تعداد افراد","حقوق پایه","فوق‌العاده ثابت","شیفت و اضافه‌کاری","پرداخت متغیر","مزایای نقدی","هزینه کارفرما"],
+    panel("گزارش وضع موجود",summary(a)+table(["واحد و خانواده","تعداد افراد","حقوق پایه","فوق‌العاده ثابت","شیفت و اضافه‌کاری","پرداخت متغیر","مزایای نقدی","هزینه کارفرما"],
       [...a.grouped].map(([key,item])=>[esc(key),n(item.people.size),money(item.base),money(item.fixed),money(item.shift+item.overtime),money(item.incentive),money(item.benefits),money(item.cost)]),"جدول هزینهٔ پرداخت به تفکیک واحد و خانوادهٔ شغلی"));
 }
 function gradePage(a) {
@@ -596,11 +606,11 @@ function gradePage(a) {
   }
   return panel("ساختار حقوق پایه",form("grade",field("code","کد گرید","","text",'required pattern="[A-Za-z0-9_-]+" maxlength="20"')+
     numeric("min","حداقل حقوق")+numeric("mid","میانه حقوق")+numeric("max","حداکثر حقوق"),"ثبت یا به‌روزرسانی گرید")+
-    table(["گرید","حداقل","میانه","حداکثر"],state.grades.map(row=>[esc(row.code),money(row.min),money(row.mid),money(row.max)])))+
+    table(["گرید","حداقل","میانه","حداکثر"],state.grades.map(row=>[esc(row.code),money(row.min),money(row.mid),money(row.max)]),"جدول بازه‌های حقوق پایه"))+
     panel("اتصال شغل به گرید پیشنهادی",a.jobs.size&&values?
       table(["شغل","خانواده","گرید جاری","گرید پیشنهادی"],[...a.jobs.values()].map(job=>[
         esc(job.title),esc(job.family),esc(job.grade||"—"),'<select aria-label="گرید پیشنهادی '+esc(job.title)+'" data-job="'+esc(job.job_id)+'"><option value="">انتخاب گرید</option>'+state.grades.map(row=>'<option '+(state.jobGrades[job.job_id]===row.code?"selected ":"")+'value="'+esc(row.code)+'">'+esc(row.code)+'</option>').join("")+'</select>'
-      ])):'<p class="muted">برای اتصال، فایل مشاغل و دست‌کم یک گرید لازم است.</p>')+
+      ]),"جدول اتصال شغل به گرید پیشنهادی"):'<p class="muted">برای اتصال، فایل مشاغل و دست‌کم یک گرید لازم است.</p>')+
     panel("جایگاه حقوق پایه در آخرین ماه",latest?table(["پایین‌تر از بازه","در بازه","بالاتر از بازه","بدون گرید پیشنهادی"],[[n(position.below),n(position.inside),n(position.above),n(position.unmapped)]],"جدول جایگاه حقوق پایه در آخرین ماه"):'<p class="muted">ابتدا فایل ریز پرداخت را وارد کنید.</p>');
 }
 function incentivePage() {
@@ -609,7 +619,7 @@ function incentivePage() {
       field("target","هدف شاخص","","number",'min="0.000001" step="any" required')+numeric("actual","عملکرد واقعی")+
       numeric("threshold","آستانه تحقق به درصد",80)+numeric("limit","سقف تحقق قابل پرداخت به درصد",120)+
       numeric("reward","پاداش هدف به تومان"),"محاسبه و ثبت")+
-    table(["گروه یا شاخص","تحقق","ضریب پرداخت","پاداش نمونه"],state.incentives.map(row=>[esc(row.group),n(row.ratio)+"٪",n(row.rate)+"٪",money(row.amount)])));
+    table(["گروه یا شاخص","تحقق","ضریب پرداخت","پاداش نمونه"],state.incentives.map(row=>[esc(row.group),n(row.ratio)+"٪",n(row.rate)+"٪",money(row.amount)]),"جدول نتایج پاداش نمونه"));
 }
 function scenarioReviewText() {
   if(!approved) return "هزینهٔ سناریوها تا تأیید خط مبنا قابل گزارش نیست.";
@@ -630,9 +640,10 @@ function scenarioPage(a) {
     table(["سناریو","هزینه دوره پس از تغییر","هزینه یک‌باره","جمع"],state.scenarios.map(row=>{
       const cost=scenarioCosts(a.total,row);
       return [esc(row.title),money(cost.recurring),money(cost.once),money(cost.total)];
-    })));
+    }),"جدول مقایسه سناریوهای هزینه"));
 }
 function render() {
+  tableResize.disconnect();
   const a=analysis();
   byId("nav").innerHTML=[[-1,"نمای کلی"],...phases.map(([title],index)=>[index,title])].map(([index,title])=>{
     const current=index===page?' aria-current="page"':'';
@@ -656,6 +667,10 @@ function render() {
   const previous=page>0?button("nav:"+(page-1),"فاز قبل"):"";
   const next=page<phases.length-1?button("nav:"+(page+1),"فاز بعد","primary"):button("nav:-1","نمای کلی","primary");
   byId("main").innerHTML=pageBody+'<div class="actions">'+previous+next+'</div>';
+  for(const wrap of byId("main").querySelectorAll(".table-wrap")) {
+    syncTableScroll(wrap);
+    tableResize.observe(wrap);
+  }
   restoreDecisionDraft();
   const approvalField=byId("main").querySelector('form[data-form="approval"] textarea[name="decision"]');
   if(approvalField&&approvalDrafts.has(page)) approvalField.value=approvalDrafts.get(page);

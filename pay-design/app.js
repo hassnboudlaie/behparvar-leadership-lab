@@ -397,7 +397,9 @@ function approval(index) {
     '<div class="actions">'+button("nav:"+block,block===1?"رفتن به تطبیق خط مبنا":"باز کردن فاز "+n(block+1))+'</div>'+
     (state.done[index]?'<details><summary>یادداشت تأیید قبلی</summary><p>'+esc(state.done[index])+'</p></details>':""));
   return panel("تأیید خروجی فاز",
-    (state.stale[index]?'<p class="notice">تأیید قبلی معتبر نیست؛ یادداشت قبلی حفظ شده است. خروجی را دوباره بررسی و تأیید کنید.</p>':"")+form("approval",paragraph("decision","یادداشت تأیید",state.done[index]||""),isDone(index)?"به‌روزرسانی تأیید":"ثبت تأیید فاز")+
+    (state.stale[index]?'<p class="notice">تأیید قبلی معتبر نیست؛ یادداشت قبلی حفظ شده است. خروجی را دوباره بررسی و تأیید کنید.</p>':"")+form("approval",index===0?
+      '<div><label for="decision">مبنای تأیید فاز</label><p class="muted" id="phase-one-evidence">بنویسید چه مسئله‌ای، برای کدام گروه و با چه شاهدی تأیید شد. اگر هنوز شاهد ندارید، فاز را در حال بررسی نگه دارید.</p><textarea id="decision" name="decision" aria-describedby="phase-one-evidence">'+esc(state.done[index]||"")+'</textarea></div>':
+      paragraph("decision","یادداشت تأیید",state.done[index]||""),isDone(index)?"به‌روزرسانی تأیید":"ثبت تأیید فاز")+
     (isDone(index)?'<div class="actions">'+button("undo","بازگرداندن به وضعیت بررسی")+'</div>':""));
 }
 const phaseGuides = {

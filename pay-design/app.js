@@ -826,7 +826,13 @@ document.addEventListener("change",async event=>{
     const request={};
     pendingFiles.set(file,request);
     invalidateFrom(2);save();approved=false;baselineWarning="";
-    render();
+    const uploadId=input.id;
+    const keepUploadFocus=()=>{
+      const hadFocus=page===1&&document.activeElement?.id===uploadId;
+      render();
+      if(hadFocus) byId(uploadId)?.focus({preventScroll:true});
+    };
+    keepUploadFocus();
     try {
       if(picked.size>12*1024*1024) throw Error("حجم فایل باید حداکثر ۱۲ مگابایت باشد.");
       const source=await picked.text();
@@ -839,7 +845,7 @@ document.addEventListener("change",async event=>{
       if(pendingFiles.get(file)!==request) return;
       issueByFile[file]=error.message;notify("فایل جدید پذیرفته نشد.");
     } finally {
-      if(pendingFiles.get(file)===request) {pendingFiles.delete(file);render();}
+      if(pendingFiles.get(file)===request) {pendingFiles.delete(file);keepUploadFocus();}
     }
   }
 });

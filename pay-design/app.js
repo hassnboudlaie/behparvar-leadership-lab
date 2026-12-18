@@ -657,15 +657,18 @@ function render() {
   const next=page<phases.length-1?button("nav:"+(page+1),"فاز بعد","primary"):button("nav:-1","نمای کلی","primary");
   byId("main").innerHTML=pageBody+'<div class="actions">'+previous+next+'</div>';
   restoreDecisionDraft();
+  const approvalField=byId("main").querySelector('form[data-form="approval"] textarea[name="decision"]');
+  if(approvalField&&approvalDrafts.has(page)) approvalField.value=approvalDrafts.get(page);
 }
 const decisionDrafts = new Map();
+const approvalDrafts = new Map();
 let decisionSaveBlocked = false;
 function warnAboutDecisionExit(event) {
   event.preventDefault();
   event.returnValue="";
 }
 function syncDecisionExitGuard() {
-  if(decisionDrafts.size||decisionSaveBlocked) window.addEventListener("beforeunload",warnAboutDecisionExit);
+  if(decisionDrafts.size||approvalDrafts.size||decisionSaveBlocked) window.addEventListener("beforeunload",warnAboutDecisionExit);
   else window.removeEventListener("beforeunload",warnAboutDecisionExit);
 }
 function decisionHasChanges(index,submission) {
@@ -688,6 +691,12 @@ function restoreDecisionDraft() {
 function rememberDecisionDraft(event) {
   const field=event.target;
   if(!field.matches('textarea[name], input[type=checkbox][name]')) return;
+  if(field.matches('textarea[name="decision"]')&&field.closest('form[data-form="approval"]')) {
+    if(field.value.trim()===String(state.done[page]||"").trim()) approvalDrafts.delete(page);
+    else approvalDrafts.set(page,field.value);
+    syncDecisionExitGuard();
+    return;
+  }
   const form=field.closest(decisionSelector);
   if(!form) return;
   const draft=new FormData(form);
@@ -698,10 +707,10 @@ function rememberDecisionDraft(event) {
 document.addEventListener("input",rememberDecisionDraft);
 document.addEventListener("change",rememberDecisionDraft);
 function go(index) {
-  const leavingDraft=index!==page&&decisionDrafts.has(page);
+  const leavingDraft=index!==page&&(decisionDrafts.has(page)||approvalDrafts.has(page));
   page=index;
   render();
-  if(leavingDraft) notify("پیش‌نویس در همین صفحه می‌ماند. برای نگه‌داشتن پس از بستن یا تازه‌سازی، «ذخیره» را بزنید.");
+  if(leavingDraft) notify("پیش‌نویس تا پایان این نشست باقی می‌ماند. برای ماندن بعد از بستن صفحه، دکمهٔ ثبت همان بخش را بزنید.");
   const rail=byId("nav");
   revealPhaseButton(rail,rail.querySelector('[aria-current="page"]'));
   const main=byId("main");
@@ -727,11 +736,11 @@ function loadDemo() {
   go(1);notify("داده نمونه بارگذاری شد. جمع نمونه آماده تطبیق است.");
 }
 function exportReport() {
-  const draftPhases=[...decisionDrafts.keys()].sort((a,b)=>a-b).map(index=>"فاز "+n(index+1)+"، "+phases[index][0]);
+  const draftPhases=[...new Set([...decisionDrafts.keys(),...approvalDrafts.keys()])].sort((a,b)=>a-b).map(index=>"فاز "+n(index+1)+"، "+phases[index][0]);
   const draftNotice=draftPhases.length?"پیش‌نویس ذخیره‌نشده در "+draftPhases.join("؛ ")+" در این گزارش نیامده است.":"";
   const storageNotice=decisionSaveBlocked?"ذخیرهٔ مرورگر ناموفق بود. این گزارش تغییرات همین نشست را دارد؛ با بستن صفحه ممکن است این تغییرات از دست بروند.":"";
   const reportWarnings=[storageNotice,draftNotice].filter(Boolean);
-  const draftAction=draftNotice?"\nبرای افزودن پیش‌نویس، گزارش را لغو کنید و در همان فاز «ذخیره» را بزنید.":"";
+  const draftAction=draftNotice?"\nبرای بازگشت به پیش‌نویس، گزارش را لغو کنید. فاز را فقط پس از بررسی خروجی تأیید کنید.":"";
   if(reportWarnings.length&&!window.confirm(reportWarnings.join("\n")+draftAction+"\nگزارش همین نشست را دریافت می‌کنید؟")) return;
   const a=analysis();
   const validation=[...reportWarnings,...a.problems];
@@ -739,7 +748,7 @@ function exportReport() {
     if(pendingFiles.has(kind)) validation.push("فایل "+label+" هنوز در حال خواندن است؛ گزارش نتیجهٔ فایل جدید را ندارد.");
     else if(issueByFile[kind]) validation.push("فایل جدید "+label+" پذیرفته نشد"+(data[kind]?"؛ گزارش از آخرین فایل معتبر استفاده می‌کند.":"."));
   }
-  if(!approved&&!validation.length&&reconciliation!=="") {
+  if(!approved&&!a.problems.length&&!Object.keys(issueByFile).length&&!pendingFiles.size&&reconciliation!=="") {
     const comparison=baselineComparison(a.rows,reconciliation);
     if(comparison&&!comparison.matches) {
       validation.push("اختلاف با گزارش مالی: "+money(comparison.difference)+".");
@@ -852,7 +861,12 @@ document.addEventListener("submit",event=>{
     const block=approvalBlock(page);
     if(block>=0) {notify("پیش‌نیاز: "+approvalBlockLabel(block));return;}
     if(!isDone(page)||state.done[page]!==values.decision) invalidateFrom(page+1);
-    state.done[page]=values.decision;delete state.stale[page];save("خروجی فاز تأیید شد.");
+    state.done[page]=values.decision;delete state.stale[page];
+    approvalDrafts.delete(page);
+    if(!save("خروجی فاز تأیید شد.")) {
+      decisionSaveBlocked=true;
+      syncDecisionExitGuard();
+    }
   }
   if(kind==="baseline") {
     if(pendingFiles.size) {notify("صبر کنید تا خواندن فایل‌ها تمام شود.");return;}

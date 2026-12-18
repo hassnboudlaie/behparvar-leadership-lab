@@ -178,6 +178,8 @@ function baselineComparison(rows, input) {
   const unitMismatch=total<=0n||finance<=0n?"":abs(finance-total*10n)<limit*10n?"finance":abs(total-finance*10n)<limit*10n?"file":"";
   return {matches:delta<limit,difference:Number(String(delta)+"e-"+scale),unitMismatch};
 }
+const unitMismatchHelp=kind=>kind?
+  (kind==="finance"?"جمع گزارش مالی":"جمع فایل پرداخت")+" حدود ۱۰ برابر مبلغ دیگر است. اول واحد مبلغ بزرگ‌تر را در منبع بررسی کنید؛ فقط اگر ریال است، آن را به تومان تبدیل کنید.":"";
 function validMonth(value) {return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);}
 function monthIndex(value) {const [year,month]=value.split("-").map(Number);return year*12+month;}
 function readRows(kind, source) {
@@ -739,7 +741,11 @@ function exportReport() {
   }
   if(!approved&&!validation.length&&reconciliation!=="") {
     const comparison=baselineComparison(a.rows,reconciliation);
-    if(comparison&&!comparison.matches) validation.push("اختلاف با گزارش مالی: "+money(comparison.difference)+".");
+    if(comparison&&!comparison.matches) {
+      validation.push("اختلاف با گزارش مالی: "+money(comparison.difference)+".");
+      const unitHelp=unitMismatchHelp(comparison.unitMismatch);
+      if(unitHelp) validation.push(unitHelp);
+    }
   }
   const report={title:"طراحی نظام جامع پرداخت به‌پرور",dataMode:origin||"بدون داده",baselineApproved:approved,
     period:a.months,headcount:a.people.size,employerCost:a.total,validation,
@@ -864,7 +870,7 @@ document.addEventListener("submit",event=>{
     }
     baselineWarning=approved?"":"تطبیق انجام نشد. اختلاف: "+money(difference)+
       (unitMismatch
-        ? ". "+(unitMismatch==="finance"?"جمع گزارش مالی":"جمع فایل پرداخت")+" حدود ۱۰ برابر مبلغ دیگر است. اول واحد مبلغ بزرگ‌تر را در منبع بررسی کنید؛ فقط اگر ریال است، آن را به تومان تبدیل کنید."
+        ? ". "+unitMismatchHelp(unitMismatch)
         : ". مبلغ را برای همان افراد و همان دوره بررسی کنید.");
     if(approved&&wasApproved)notify("خط مبنای هزینه تأیید شد.");
   }

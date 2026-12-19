@@ -43,3 +43,5 @@ aside nav button:focus-visible,.hero .quiet:focus-visible{outline:3px solid #fff
 
 .table-wrap:focus-visible{outline-offset:-3px}
 .table-scroll-note{font-size:.875rem;margin-block:.35rem}
+
+.uploaded-file-name{overflow-wrap:anywhere}

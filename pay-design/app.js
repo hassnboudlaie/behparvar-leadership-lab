@@ -588,7 +588,7 @@ function dataPage(a) {
       '<p>«قالب خالی» فقط سرستون‌ها را دارد. «دانلود نمونهٔ ساختگی» همان فایل تمرینی را می‌دهد تا قبل از آماده‌کردن فایل خود، ساختار آن را در اکسل ببینید.</p>'+
       (origin?'<p class="pill">'+(origin==="demo"?"داده نمونه":"داده بارگذاری‌شده در این نشست")+'</p>':"")+
       '<div class="grid">'+Object.entries(labels).map(([key,title])=>'<div class="panel"><h3>'+title+'</h3><label for="file-'+key+'">انتخاب فایل '+title+'</label><input id="file-'+key+'" data-file="'+key+'" type="file" accept=".csv,text/csv">'+
-        '<p class="muted">'+(pendingFiles.has(key)?"در حال خواندن فایل جدید…":data[key]?n(data[key].length)+" ردیف · "+esc(fileInfo[key]):"در انتظار فایل")+'</p>'+
+        '<p class="muted">'+(pendingFiles.has(key)?"در حال خواندن فایل جدید…":data[key]?n(data[key].length)+' ردیف · <bdi class="uploaded-file-name">'+esc(fileInfo[key])+"</bdi>":"در انتظار فایل")+'</p>'+
         (issueByFile[key]?'<p class="error" role="alert">'+esc(issueByFile[key])+'</p>':"")+'<div class="actions">'+button("template:"+key,"دانلود قالب خالی")+button("sample:"+key,"دانلود نمونهٔ ساختگی","quiet")+'</div></div>').join("")+'</div>'+
       '<div class="actions">'+button("demo","بارگذاری سه فایل نمونه")+(origin||pendingFiles.size?button("clear","خروج از داده‌های این نشست","quiet"):"")+'</div>')+
     panel("کنترل کیفیت و تأیید خط مبنا",

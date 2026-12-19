@@ -135,10 +135,11 @@ function download(name, content, type="text/plain;charset=utf-8") {
   link.href=url; link.download=name; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function parseCsv(input) {
+function parseCsv(input, rowLines) {
   const source=input.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");
   const separator=source.split("\n",1)[0].includes(";")?";":",";
-  const rows=[]; let row=[], value="", quoted=false, closed=false, line=1;
+  const rows=[]; let row=[], value="", quoted=false, closed=false, line=1, rowStart=1;
+  const keepRow=()=>{if(row.some(Boolean)) {rows.push(row);rowLines?.push(rowStart);}};
   for(let i=0;i<source.length;i++) {
     const char=source[i];
     if(quoted) {
@@ -149,7 +150,7 @@ function parseCsv(input) {
     }
     if(char===separator || char==="\n") {
       row.push(value.trim()); value=""; closed=false;
-      if(char==="\n") {if(row.some(Boolean)) rows.push(row); row=[]; line++;}
+      if(char==="\n") {keepRow(); row=[]; rowStart=++line;}
     } else if(closed) {
       if(char!==" " && char!=="\t") throw Error("سطر "+n(line)+" فایل: بعد از علامت نقل‌قول پایانی باید جداکنندهٔ ستون یا پایان سطر بیاید.");
     } else if(char==='"') {
@@ -158,7 +159,7 @@ function parseCsv(input) {
     } else value+=char;
   }
   if(quoted) throw Error("نقل‌قول باز در فایل وجود دارد.");
-  row.push(value.trim()); if(row.some(Boolean)) rows.push(row);
+  row.push(value.trim()); keepRow();
   return rows;
 }
 // Compare the current reconciliation rule in decimal units, not binary floats.
@@ -183,7 +184,8 @@ const unitMismatchHelp=kind=>kind?
 function validMonth(value) {return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);}
 function monthIndex(value) {const [year,month]=value.split("-").map(Number);return year*12+month;}
 function readRows(kind, source) {
-  const [head,...rows]=parseCsv(source);
+  const rowLines=[];
+  const [head,...rows]=parseCsv(source,rowLines);
   const keys=schemas[kind];
   if(!head) throw Error("فایل خالی است. قالب همین بخش را دانلود کنید و داده‌ها را زیر سرستون‌ها بنویسید.");
   const matches=columns=>head.length===columns.length && columns.every((key,i)=>head[i]===key);
@@ -198,7 +200,7 @@ function readRows(kind, source) {
   if(!rows.length) throw Error("سرستون‌ها درست‌اند، اما فایل هیچ ردیف داده‌ای ندارد. داده‌ها را زیر سرستون‌ها وارد کنید.");
   const found=new Set();
   return rows.map((row,index)=>{
-    const bad=message=>{throw Error("ردیف "+n(index+2)+"، "+message);};
+    const bad=message=>{throw Error("سطر "+n(rowLines[index+1])+" فایل: "+message);};
     if(row.length!==keys.length) bad("تعداد ستون‌ها نادرست است.");
     const obj=Object.fromEntries(keys.map((key,i)=>[key,row[i]]));
     const id=kind==="jobs"?obj.job_id:obj.employee_id;

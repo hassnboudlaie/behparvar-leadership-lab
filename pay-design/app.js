@@ -119,12 +119,14 @@ function notify(message) {
 function save(message="ذخیره شد.") {
   try {
     localStorage.setItem(stateKey,JSON.stringify(state));
-    decisionSaveBlocked=false;
+    stateSaveBlocked=false;
     syncDecisionExitGuard();
     notify(message);
     return true;
   }
   catch {
+    stateSaveBlocked=true;
+    syncDecisionExitGuard();
     notify("ذخیره در مرورگر در دسترس نیست. اطلاعات این نشست را می‌توانید خروجی بگیرید.");
     return false;
   }
@@ -679,13 +681,13 @@ function render() {
 }
 const decisionDrafts = new Map();
 const approvalDrafts = new Map();
-let decisionSaveBlocked = false;
+let stateSaveBlocked = false;
 function warnAboutDecisionExit(event) {
   event.preventDefault();
   event.returnValue="";
 }
 function syncDecisionExitGuard() {
-  if(decisionDrafts.size||approvalDrafts.size||decisionSaveBlocked) window.addEventListener("beforeunload",warnAboutDecisionExit);
+  if(decisionDrafts.size||approvalDrafts.size||stateSaveBlocked) window.addEventListener("beforeunload",warnAboutDecisionExit);
   else window.removeEventListener("beforeunload",warnAboutDecisionExit);
 }
 function decisionHasChanges(index,submission) {
@@ -755,7 +757,7 @@ function loadDemo() {
 function exportReport() {
   const draftPhases=[...new Set([...decisionDrafts.keys(),...approvalDrafts.keys()])].sort((a,b)=>a-b).map(index=>"فاز "+n(index+1)+"، "+phases[index][0]);
   const draftNotice=draftPhases.length?"پیش‌نویس ذخیره‌نشده در "+draftPhases.join("؛ ")+" در این گزارش نیامده است.":"";
-  const storageNotice=decisionSaveBlocked?"ذخیرهٔ مرورگر ناموفق بود. این گزارش تغییرات همین نشست را دارد؛ با بستن صفحه ممکن است این تغییرات از دست بروند.":"";
+  const storageNotice=stateSaveBlocked?"ذخیرهٔ مرورگر ناموفق بود. این گزارش تغییرات همین نشست را دارد؛ با بستن صفحه ممکن است این تغییرات از دست بروند.":"";
   const reportWarnings=[storageNotice,draftNotice].filter(Boolean);
   const draftAction=draftNotice?"\nبرای بازگشت به پیش‌نویس، گزارش را لغو کنید. فاز را فقط پس از بررسی خروجی تأیید کنید.":"";
   if(reportWarnings.length&&!window.confirm(reportWarnings.join("\n")+draftAction+"\nگزارش همین نشست را دریافت می‌کنید؟")) return;
@@ -868,10 +870,7 @@ document.addEventListener("submit",event=>{
     state.notes[page]=nextNotes;
     if(nextChoices) state.choices[page]=nextChoices;
     if(recheck) invalidateFrom(page);
-    if(!save(recheck?"تصمیم‌ها ذخیره شد. این فاز و فازهای وابسته را دوباره بررسی و تأیید کنید.":page===0||page===1?"انتخاب‌ها و توضیحات ذخیره شد.":"ذخیره شد.")) {
-      decisionSaveBlocked=decisionSaveBlocked||changed;
-      syncDecisionExitGuard();
-    }
+    save(recheck?"تصمیم‌ها ذخیره شد. این فاز و فازهای وابسته را دوباره بررسی و تأیید کنید.":page===0||page===1?"انتخاب‌ها و توضیحات ذخیره شد.":"ذخیره شد.");
     if(recheck) {
       const restoreFocus=event.target.contains(document.activeElement);
       render();
@@ -886,10 +885,7 @@ document.addEventListener("submit",event=>{
     if(!isDone(page)||state.done[page]!==values.decision) invalidateFrom(page+1);
     state.done[page]=values.decision;delete state.stale[page];
     approvalDrafts.delete(page);
-    if(!save("خروجی فاز تأیید شد.")) {
-      decisionSaveBlocked=true;
-      syncDecisionExitGuard();
-    }
+    save("خروجی فاز تأیید شد.");
   }
   if(kind==="baseline") {
     if(pendingFiles.size) {notify("صبر کنید تا خواندن فایل‌ها تمام شود.");return;}

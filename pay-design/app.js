@@ -804,7 +804,13 @@ document.addEventListener("click",event=>{
   if(name==="export") exportReport();
   if(name==="template") download("Behparvar-"+value+".csv","\uFEFF"+schemas[value].join(",")+"\n","text/csv;charset=utf-8");
   if(name==="sample" && Object.hasOwn(schemas,value)) download("Behparvar-demo-"+value+".csv","\uFEFF"+example()[value]+"\n","text/csv;charset=utf-8");
-  if(name==="undo") {invalidateFrom(page); save("تأیید فاز و فازهای وابسته برداشته شد؛ یادداشت‌ها حفظ شدند.");render();}
+  if(name==="undo") {
+    const keyboardOrAssistive=event.detail===0;
+    invalidateFrom(page);
+    save("تأیید فاز و فازهای وابسته برداشته شد؛ یادداشت‌ها حفظ شدند.");
+    render();
+    if(keyboardOrAssistive) byId("main").querySelector('form[data-form="approval"] textarea[name="decision"]')?.focus();
+  }
   if(name==="clear" && window.confirm("فایل‌ها از حافظه این نشست خارج شوند؟")) {
     pendingFiles.clear();
     invalidateFrom(2);save();data={};fileInfo={};issueByFile={};origin="";approved=false;baselineWarning="";reconciliation="";render();notify("داده‌های نشست خارج شدند.");
